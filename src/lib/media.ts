@@ -38,10 +38,18 @@ export function isMediaConfigured(): boolean {
 export async function putMedia(key: string, bytes: Uint8Array<ArrayBuffer>, mime: string) {
   const store = bucket();
   if (store) {
-    const response = await store.client.fetch(store.url(key), {
+    // Signed first and sent with the raw bytes: client.fetch() would stream the body
+    // without a Content-Length, which the bucket rejects (411).
+    const signed = await store.client.sign(store.url(key), {
       method: "PUT",
       headers: { "Content-Type": mime },
       body: bytes,
+    });
+    const response = await fetch(signed.url, {
+      method: "PUT",
+      headers: signed.headers,
+      body: bytes,
+      cache: "no-store",
     });
     if (!response.ok) throw new Error(`Picture storage refused the upload (${response.status}).`);
     return;
@@ -54,7 +62,7 @@ export async function putMedia(key: string, bytes: Uint8Array<ArrayBuffer>, mime
 export async function getMedia(key: string): Promise<BodyInit | null> {
   const store = bucket();
   if (store) {
-    const response = await store.client.fetch(store.url(key));
+    const response = await store.client.fetch(store.url(key), { cache: "no-store" });
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(`Picture storage error (${response.status}).`);
     return response.body;
