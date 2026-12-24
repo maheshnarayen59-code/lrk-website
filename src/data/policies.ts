@@ -187,97 +187,173 @@ export const policies: Policy[] = [
     slug: "terms-and-conditions",
     title: "Terms & Conditions",
     shortTitle: "Terms & Conditions",
-    summary: "The terms that apply to using this website and ordering from LRK.",
+    summary: "The terms that govern use of this website, products and services from LRK.",
     approved: true,
     lastUpdated: "24 December 2026",
     statusNote: "Approved by the owner of LRK Acupressure Healthcare Systems.",
     sections: [
       {
-        heading: "1. About Us",
+        heading: "Welcome",
         paragraphs: [
-          "LRK Acupressure Healthcare Systems, Hyderabad, is a wholesaler, distributor and retailer of acupressure, acupuncture, Sujok, magnetic therapy, orthopaedic support, physiotherapy, massage and wellness products. We are not a manufacturer.",
-          "By using this website or ordering from us, you agree to these Terms & Conditions.",
+          "Welcome to LRK Acupressure Healthcare Systems. These Terms & Conditions govern your access to and use of our website, products, and services.",
+          "By visiting our website, purchasing products, or using our services, you agree to comply with the following terms.",
         ],
       },
       {
-        heading: "2. Catalogue and Enquiries",
+        heading: "1. About Our Business",
         paragraphs: [
-          "This website is a product catalogue and enquiry service. It has no online checkout and collects no payment. Orders are placed with our team on WhatsApp, by phone, by email or at our store.",
-          "Photographs are for identification. Please confirm the model, size, pack contents and price with our team before ordering.",
+          "LRK Acupressure Healthcare Systems is a wholesaler, distributor, and retailer of acupressure, acupuncture, physiotherapy, rehabilitation, and wellness products.",
+          "We offer products for individual customers, healthcare professionals, therapists, clinics, and bulk purchasers.",
         ],
       },
       {
-        heading: "3. Prices",
-        paragraphs: [
-          "Product listings show the MRP and our giving price. Prices marked “sample” are not final. The price confirmed by our team applies to your order.",
-          "We may decline an order if an item is unavailable or a price was shown in error.",
-        ],
-      },
-      {
-        heading: "4. Ordering and Acceptance",
-        paragraphs: [
-          "An order is accepted only when our team confirms it in writing, for example on WhatsApp, by message or by email.",
-        ],
-      },
-      {
-        heading: "5. Payment",
-        paragraphs: [
-          "Cash on Delivery is not available, and no payment is collected through this website. Payment methods are confirmed by our team before you pay. We never ask for your PIN or OTP.",
-        ],
-      },
-      {
-        heading: "6. Delivery",
-        paragraphs: [
-          "Online orders are accepted within Hyderabad city only. Delivery charges depend on your location and distance and are confirmed before you order. The usual delivery time is confirmed when your order is accepted.",
-        ],
-      },
-      {
-        heading: "7. Wholesale and Bulk Orders",
-        paragraphs: [
-          "Price, availability and delivery for wholesale and bulk orders are confirmed for each order. Any minimum order quantity or advance payment is confirmed in writing before the order is accepted.",
-        ],
-      },
-      {
-        heading: "8. Cancellation",
-        paragraphs: [
-          "You may cancel your order at no charge before it is dispatched by contacting us on WhatsApp or by phone with your order details. Once an order is dispatched, cancellation may not be possible.",
-        ],
-      },
-      {
-        heading: "9. Returns and Refunds",
-        paragraphs: [
-          "Please check your order when it arrives. Report any damaged, defective, missing or wrong item within 48 hours of delivery, with photographs, so our team can review it.",
-          "For hygiene and safety reasons, opened or used products — including acupuncture needles, cupping sets and other personal-use items — cannot be returned or exchanged unless they arrived damaged, defective or incorrect.",
-          "Other items may be returned in unopened, unused condition within 7 days of delivery. Approved refunds are made by the same method used for payment, or by UPI or bank transfer, within 7 working days of approval.",
-        ],
-      },
-      {
-        heading: "10. Health Information",
-        paragraphs: [
-          "The content on this website is for general product information only and is not medical advice. We do not promise any health result. Consult a qualified healthcare professional before using products, especially if you are pregnant or have a medical condition.",
-        ],
-      },
-      {
-        heading: "11. Liability and Your Rights",
-        paragraphs: [
-          "Nothing in these terms limits your rights under Indian consumer protection law.",
-        ],
-      },
-      {
-        heading: "12. Disputes and Changes",
-        paragraphs: [
-          "Please contact us first so we can try to resolve any concern. These terms are governed by Indian law, and disputes are subject to the jurisdiction of the competent courts in Hyderabad.",
-          "We may update these terms from time to time. Any changes will be published on this page with a revised Last Updated date.",
-        ],
-      },
-      {
-        heading: "13. Contact",
-        paragraphs: ["For any question about these terms, contact LRK Acupressure Healthcare Systems:"],
+        heading: "2. Products and Descriptions",
         bullets: [
+          "We make reasonable efforts to display accurate product descriptions, images, specifications, and details.",
+          "Actual product colours, designs, packaging, and appearance may vary slightly.",
+          "Product availability may change without prior notice.",
+          "Customers are encouraged to check product specifications before placing an order.",
+          "Product images are provided for reference and identification purposes.",
+        ],
+      },
+      {
+        heading: "3. Pricing and Payments",
+        bullets: [
+          "Product prices are displayed on the website wherever available.",
+          "Prices may change depending on product availability and business requirements.",
+          "Applicable taxes and additional charges, where relevant, will be communicated.",
+          "Customers must pay the confirmed order amount using the payment methods made available by LRK.",
+          "Cash on Delivery (COD) is currently not available.",
+          "Online payment options may be introduced or updated in the future.",
+        ],
+      },
+      {
+        heading: "4. Orders and Order Confirmation",
+        bullets: [
+          "Customers must provide accurate contact and delivery information while placing orders.",
+          "Orders are subject to product availability and confirmation.",
+          "LRK reserves the right to contact customers to verify order details.",
+          "If a product becomes unavailable after an order is placed, the customer will be informed.",
+          "Any applicable cancellation or refund will be handled according to our Refund & Cancellation Policy.",
+        ],
+      },
+      {
+        heading: "5. Shipping and Delivery Policy",
+        bullets: [
+          "Online ordering and delivery are currently available within Hyderabad city.",
+          "Delivery charges depend on the customer's delivery location and distance.",
+          "Estimated delivery timelines may vary depending on product availability and location.",
+          "Customers must provide a correct and complete delivery address and contact number.",
+          "Delivery delays caused by circumstances beyond our reasonable control may occur.",
+        ],
+        closing: ["Orders outside Hyderabad are not currently covered by our online delivery service."],
+      },
+      {
+        heading: "6. Wholesale and Bulk Orders",
+        paragraphs: ["LRK Acupressure Healthcare Systems accepts retail and wholesale enquiries."],
+        bullets: [
+          "Wholesale pricing may differ from individual retail pricing.",
+          "Minimum order quantities, where applicable, will be communicated separately.",
+          "Bulk orders are subject to product availability and confirmation.",
+          "Special pricing and delivery arrangements must be agreed upon before order confirmation.",
+        ],
+      },
+      {
+        heading: "7. Returns, Replacements and Refunds",
+        bullets: [
+          "Customers should inspect products upon delivery.",
+          "Any damaged, defective, incorrect, or missing product should be reported promptly.",
+          "Return, replacement, and refund requests will be reviewed according to our Refund & Cancellation Policy.",
+          "Products may be subject to specific return conditions depending on their category and condition.",
+          "Refund eligibility and processing timelines will be communicated to the customer.",
+        ],
+        closing: ["Please refer to our separate Refund & Cancellation Policy for complete details."],
+      },
+      {
+        heading: "8. Product Usage and Health Disclaimer",
+        paragraphs: [
+          "Our products are intended for wellness, acupressure, acupuncture, physiotherapy, rehabilitation, and related applications, depending on the product.",
+        ],
+        bullets: [
+          "Customers should follow the manufacturer's instructions and product safety guidelines.",
+          "Certain products should only be used by trained or qualified professionals.",
+          "Our products are not a substitute for professional medical diagnosis or treatment.",
+          "Customers with existing medical conditions should seek advice from a qualified healthcare professional before using relevant therapy products.",
+          "LRK does not guarantee specific medical outcomes from the use of any product.",
+        ],
+      },
+      {
+        heading: "9. Website Usage",
+        paragraphs: ["Customers agree not to:"],
+        bullets: [
+          "Use the website for fraudulent or unlawful activities.",
+          "Submit false or misleading information.",
+          "Attempt unauthorized access to website systems.",
+          "Copy or misuse website content, images, logos, or materials without permission.",
+          "Disrupt website operations or interfere with other users.",
+        ],
+      },
+      {
+        heading: "10. Intellectual Property",
+        paragraphs: [
+          "All website content, including text, graphics, images, logos, product descriptions, and branding, belongs to LRK Acupressure Healthcare Systems or its respective owners and licensors.",
+          "Unauthorized copying, reproduction, distribution, or commercial use is prohibited without prior permission.",
+        ],
+      },
+      {
+        heading: "11. Third-Party Services and Links",
+        paragraphs: [
+          "Our website may contain links to third-party websites, payment providers, or external services.",
+          "LRK is not responsible for the content, availability, security, or privacy practices of external websites and services.",
+          "Customers should review the relevant third-party terms and policies before using those services.",
+        ],
+      },
+      {
+        heading: "12. Limitation of Liability",
+        paragraphs: [
+          "LRK Acupressure Healthcare Systems will make reasonable efforts to provide accurate product information and reliable customer service.",
+          "However, to the extent permitted by applicable law, LRK will not be responsible for indirect or consequential losses arising from improper product usage, misuse, unauthorized modifications, or circumstances beyond our reasonable control.",
+          "Nothing in these Terms excludes liability that cannot legally be excluded under applicable law.",
+        ],
+      },
+      {
+        heading: "13. Privacy and Customer Information",
+        paragraphs: [
+          "Customer information is collected and processed in accordance with our Privacy Policy.",
+          "We use customer information for order processing, delivery coordination, customer communication, and other legitimate business purposes.",
+          "Please read our Privacy Policy for more information.",
+        ],
+      },
+      {
+        heading: "14. Changes to Terms & Conditions",
+        paragraphs: [
+          "LRK Acupressure Healthcare Systems reserves the right to update or modify these Terms & Conditions when necessary.",
+          "Updated terms will be published on this website with a revised Last Updated date.",
+          "Customers are encouraged to review this page periodically.",
+        ],
+      },
+      {
+        heading: "15. Governing Law and Jurisdiction",
+        paragraphs: [
+          "These Terms & Conditions shall be governed by the applicable laws of India.",
+          "Subject to applicable law, courts having jurisdiction in Hyderabad, Telangana, India, shall have jurisdiction over disputes arising from these Terms & Conditions.",
+        ],
+      },
+      {
+        heading: "16. Contact Information",
+        paragraphs: [
+          "For questions, order-related enquiries, or assistance regarding these Terms & Conditions, please contact us.",
+          "LRK Acupressure Healthcare Systems",
+        ],
+        bullets: [
+          "Location: Hyderabad, Telangana, India",
+          "PIN Code: 500001",
           "Phone / WhatsApp: +91 90325 19502",
           "Email: acupressurelrk@gmail.com",
-          "Store: Ramkoti, Hyderabad, Telangana, India",
           "Website: https://www.acupressurelrkhealthcare.in",
+        ],
+        closing: [
+          "Thank you for choosing LRK Acupressure Healthcare Systems. We appreciate your trust and support.",
         ],
       },
     ],
