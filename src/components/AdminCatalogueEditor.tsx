@@ -1052,12 +1052,6 @@ export function AdminCatalogueEditor() {
           </div>
         </div>
 
-        {actionError && (
-          <div className="mt-4">
-            <Alert>{actionError}</Alert>
-          </div>
-        )}
-
         <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border border-gold-400/60 bg-gold-100/40 px-4 py-3.5">
           <input
             type="checkbox"
@@ -1202,8 +1196,9 @@ export function AdminCatalogueEditor() {
           <p className="py-12 text-center text-[0.9rem] text-ink-600">No products match.</p>
         )}
 
-        {(dirty || published) && (
+        {(dirty || published || actionError) && (
           <div className="sticky bottom-3 z-30 mt-5 space-y-3 rounded-[1.4rem] border border-gold-400 bg-card p-4 shadow-card">
+            {actionError && <Alert>{actionError}</Alert>}
             {published && (
               <p role="status" className="flex items-center gap-2 text-[0.88rem] font-semibold text-forest-900">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
