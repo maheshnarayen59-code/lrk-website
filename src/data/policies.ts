@@ -362,25 +362,92 @@ export const policies: Policy[] = [
     slug: "shipping-policy",
     title: "Shipping & Delivery Policy",
     shortTitle: "Shipping & Delivery",
-    summary: "Where LRK currently accepts online orders and how delivery details are confirmed.",
-    approved: false,
-    statusNote: PENDING_STATUS_NOTE,
+    summary: "Where LRK delivers and how orders, delivery charges and timelines are confirmed.",
+    approved: true,
+    lastUpdated: "24 December 2026",
+    statusNote: "Approved by the owner of LRK Acupressure Healthcare Systems.",
     sections: [
       {
-        heading: "What is true today",
-        bullets: [
-          "Online orders are currently accepted within Hyderabad city only.",
-          "Delivery charges and delivery timelines are confirmed by our team based on your location before an order is accepted.",
-          "Cash on Delivery is not available.",
-          "You can visit the store to shop in person during opening hours (9:00 AM – 9:30 PM). Please call +91 90325 19502 to confirm operating days before visiting.",
+        heading: "1. Delivery Locations",
+        paragraphs: [
+          "LRK Acupressure Healthcare Systems currently accepts online orders for delivery within Hyderabad city limits only.",
+          "Delivery outside Hyderabad is not currently available through our online ordering service.",
         ],
       },
       {
-        heading: "What will be added before online checkout",
+        heading: "2. Order Processing",
         paragraphs: [
-          "A complete shipping policy — listing serviceable PIN codes, delivery charge bands, estimated delivery times and handling of delayed or failed deliveries — will be published here before online checkout is enabled.",
-          "Share your delivery PIN code on WhatsApp to confirm serviceability for your address.",
+          "Orders are processed after successful order placement and confirmation by our team.",
+          "Our team may contact customers to verify order details, delivery address, product availability, and other necessary information before confirming an order.",
+          "Order processing time may vary depending on product availability and order volume.",
         ],
+      },
+      {
+        heading: "3. Delivery Charges",
+        paragraphs: [
+          "Delivery charges are calculated based on the customer's delivery location and distance from our store.",
+          "The applicable delivery charges will be communicated to the customer before the order is dispatched.",
+        ],
+      },
+      {
+        heading: "4. Estimated Delivery Time",
+        paragraphs: [
+          "Delivery timelines may vary depending on the delivery location, product availability, order processing time, and local delivery conditions.",
+          "Our team will communicate the expected delivery timeline when confirming the order.",
+        ],
+      },
+      {
+        heading: "5. Product Availability",
+        paragraphs: [
+          "All orders are subject to product availability.",
+          "If a product is unavailable after an order is placed, our team will inform the customer and discuss the available options.",
+        ],
+      },
+      {
+        heading: "6. Delivery Address",
+        paragraphs: [
+          "Customers are responsible for providing a complete and accurate delivery address and contact number.",
+          "Any delay or failed delivery caused by incorrect or incomplete address details or an unreachable contact number may require additional coordination and delivery arrangements.",
+        ],
+      },
+      {
+        heading: "7. Receiving Your Order",
+        paragraphs: [
+          "Customers are requested to check the package and product condition upon delivery.",
+          "If the package appears damaged or the delivered product is incorrect, please contact our team as soon as possible and provide relevant photographs and order details.",
+        ],
+      },
+      {
+        heading: "8. Delivery Delays",
+        paragraphs: [
+          "Delivery may occasionally be delayed due to traffic, weather conditions, local restrictions, operational issues, or other circumstances beyond our control.",
+          "We will make reasonable efforts to inform customers about significant delivery delays.",
+        ],
+      },
+      {
+        heading: "9. Cash on Delivery",
+        paragraphs: [
+          "Cash on Delivery (COD) is currently not available.",
+          "Customers should confirm the available payment method with our team before completing an order.",
+        ],
+      },
+      {
+        heading: "10. Bulk and Wholesale Orders",
+        paragraphs: [
+          "We accept retail and bulk/wholesale enquiries.",
+          "Delivery arrangements, applicable charges, product availability, and timelines for bulk orders will be discussed and confirmed separately with the customer.",
+        ],
+      },
+      {
+        heading: "11. Contact Us",
+        paragraphs: ["For shipping and delivery-related questions, order updates, or assistance, please contact LRK Acupressure Healthcare Systems."],
+        bullets: [
+          "Phone / WhatsApp: +91 90325 19502",
+          "Email: acupressurelrk@gmail.com",
+          "Website: https://www.acupressurelrkhealthcare.in",
+          "Store PIN Code: 500001",
+        ],
+        closing: ["We appreciate your trust in LRK Acupressure Healthcare Systems."],
       },
     ],
   },
