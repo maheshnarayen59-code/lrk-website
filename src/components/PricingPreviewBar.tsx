@@ -1,12 +1,15 @@
-import { SAMPLE_PRICING } from "@/config/pricing";
+"use client";
+
+import { useCatalogue } from "@/components/CatalogueProvider";
 
 /**
- * Slim site-wide notice shown only while `SAMPLE_PRICING` is true, so sample
+ * Slim site-wide notice shown only while preview mode is on, so sample
  * MRP / discount figures are never mistaken for final advertised prices.
  * It disappears automatically once the flag is set to false.
  */
 export function PricingPreviewBar() {
-  if (!SAMPLE_PRICING) return null;
+  const { samplePricing } = useCatalogue();
+  if (!samplePricing) return null;
 
   return (
     <div role="note" aria-label="Preview pricing notice" className="border-b border-gold-500/40 bg-gold-100">

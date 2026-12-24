@@ -20,32 +20,25 @@ import { EnquiryForm } from "@/components/EnquiryForm";
 import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { SAMPLE_PRICING } from "@/config/pricing";
 import { categoryBySlug } from "@/data/categories";
-import { getProductPrice } from "@/data/prices";
-import { products, productBySlug } from "@/data/products";
 import { site } from "@/data/site";
 import { productJsonLd } from "@/lib/jsonld";
 import { getPriceBreakdown } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo";
+import { getCatalogue } from "@/lib/store";
 import { generalWhatsAppLink, productWhatsAppLink, telLink } from "@/lib/whatsapp";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return products.map((product) => ({ slug: product.slug }));
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = productBySlug[slug];
+  const { products, prices, samplePricing: SAMPLE_PRICING } = await getCatalogue();
+  const product = products.find((p) => p.slug === slug);
   if (!product) return { title: "Product not found" };
 
-  const rawPrice = getProductPrice(product.slug);
+  const rawPrice = prices[product.slug];
   const finalPrice = SAMPLE_PRICING || !rawPrice ? null : getPriceBreakdown(rawPrice);
   const description = [
     product.description,
@@ -69,13 +62,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductPage({ params }: PageProps) {
   const { slug } = await params;
-  const product = productBySlug[slug];
+  const { products, prices, samplePricing: SAMPLE_PRICING } = await getCatalogue();
+  const product = products.find((p) => p.slug === slug);
   if (!product) notFound();
 
   const category = categoryBySlug[product.category];
   if (!category) notFound();
 
-  const rawPrice = getProductPrice(product.slug);
+  const rawPrice = prices[product.slug];
   const price = rawPrice ? getPriceBreakdown(rawPrice) : null;
 
   const categoryHref = `/categories/${category.slug}/`;
@@ -502,7 +496,7 @@ export default async function ProductPage({ params }: PageProps) {
         </CtaBand>
       </div>
 
-      <JsonLd data={productJsonLd(product)} />
+      <JsonLd data={productJsonLd(product, { includeOffers: !SAMPLE_PRICING, price: rawPrice })} />
     </>
   );
 }

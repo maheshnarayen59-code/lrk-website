@@ -8,10 +8,10 @@ import { PageHero } from "@/components/PageHero";
 import { ProductCard } from "@/components/ProductCard";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { categories } from "@/data/categories";
-import { products } from "@/data/products";
 import { groupProductsByCategory } from "@/lib/catalogue";
 import { productItemListJsonLd } from "@/lib/jsonld";
 import { buildMetadata } from "@/lib/seo";
+import { getCatalogue } from "@/lib/store";
 import { categoryWhatsAppLink, generalWhatsAppLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = buildMetadata({
@@ -21,7 +21,8 @@ export const metadata: Metadata = buildMetadata({
   path: "/products/",
 });
 
-export default function ProductsIndexPage() {
+export default async function ProductsIndexPage() {
+  const { products } = await getCatalogue();
   const groups = groupProductsByCategory(products);
   const emptyCategories = categories.filter((category) => !groups.some((g) => g.category.slug === category.slug));
 

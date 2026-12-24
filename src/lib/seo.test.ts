@@ -155,8 +155,8 @@ describe("robots.txt and sitemap.xml", () => {
     expect(data.rules).toEqual([{ userAgent: "*", allow: "/", disallow: ["/priceupdate/"] }]);
   });
 
-  it("includes every indexable route and excludes pending policies", () => {
-    const urls = sitemap().map((entry) => entry.url);
+  it("includes every indexable route and excludes pending policies", async () => {
+    const urls = (await sitemap()).map((entry) => entry.url);
     expect(urls).toContain(`${site.url}/`);
     expect(urls).toContain(`${site.url}/catalogue/`);
     expect(urls).toContain(`${site.url}/products/`);

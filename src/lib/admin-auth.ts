@@ -1,5 +1,5 @@
 /**
- * Server-only email/password sign-in for the price editor at /priceupdate/.
+ * Server-only email/password sign-in for the catalogue editor at /priceupdate/.
  * Credentials come from environment variables and are never sent to the browser.
  */
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
@@ -27,12 +27,11 @@ export function checkCredentials(email: string, password: string): boolean {
   return emailMatches && passwordMatches;
 }
 
-/** Changing the email, password or token signs out every existing session. */
+/** Changing the email or password signs out every existing session. */
 function sign(value: string): string {
   const key = [
     process.env.ADMIN_EMAIL,
     process.env.ADMIN_PASSWORD,
-    process.env.GITHUB_TOKEN,
   ].join("\n");
   return createHmac("sha256", key).update(value).digest("hex");
 }

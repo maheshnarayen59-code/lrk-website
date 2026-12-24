@@ -190,32 +190,18 @@ While `samplePricing` is `true`, `npm test` requires every entry to be discounte
 
 ### Owner editor (`/priceupdate/`)
 
-The owner signs in at `/priceupdate/` with an email and password to add, edit and delete products (name, category, type, MRP, giving price, description, onward fields), change **product photos and category pictures**, and switch preview pricing. Changes are staged in the browser; **Publish to website** commits the changed JSON files and any new photos together and the host rebuilds the site (about 1–3 minutes).
+The owner signs in with an email and password to add, edit and delete products, change prices, product photos and category pictures, and switch preview pricing. **Publish to website** saves to the database and the website shows the change on the next page load. No rebuild and no GitHub token are involved.
 
-**Change a product photo:** open a product in the list, choose **Upload photo** (or **Change photo**) on the right and pick a photo from the phone/computer — or paste a direct `https://` image link in **Picture link**. The new photo previews immediately and is marked "New photo" until you press **Publish to website**.
+Storage on Railway:
 
-**Change a category picture:** open the **Category pictures** panel (above the product search), find the category, choose **Upload photo**, and press **Publish to website**. You can also add an optional picture description, paste a picture link, or click **Undo**. Category pictures appear on the home page category cards and the category pages.
+- **Postgres** (`DATABASE_URL`): every publish is a new row in `catalogue_versions`; the newest row is live and earlier rows remain as history. An empty database is filled once from the files in `content/`.
+- **Bucket** (`S3_*`): uploaded photos, served at `/media/products/...` and `/media/categories/...`. Photos are shrunk in the browser first (under 1.5 MB each, about 4 MB per publish).
 
-How photos are stored and kept:
+After the first start, editing `content/*.json` no longer changes a deployed website. Make changes at `/priceupdate/`.
 
-- Photos picked in the browser are shrunk automatically (WebP/JPEG, up to about 1280 px, normally under 200 KB) before upload, so phone camera photos work without any manual resizing.
-- New photos are committed into the repository in the same publish commit: products in `public/images/products/` and categories in `public/images/categories/`, each with a unique filename. Older photo files are never deleted, so previously published links stay permanent and harmless.
-- Product changes are stored in `content/products.json`, prices in `content/pricing.json`, and category picture overrides in `content/categories.json` (only categories that differ from the built-in photos in `src/data/categories.ts` are listed there).
-- Accepted upload types: JPG, PNG, WebP, GIF, AVIF up to 1.5 MB after shrinking. If many photos are picked for one publish, the editor asks you to publish in a few batches to stay under the host's request-size limit (about 4 MB per publish).
-- A newly uploaded photo only goes live when you publish; **Discard**, **Reload** or **Sign out** before publishing drops unpublished changes. Picking a photo again before publishing gives it a fresh file name.
+Server variables (set in Railway, never commit real values): `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DATABASE_URL`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `S3_URL_STYLE`. Sign-in lasts 8 hours.
 
-Set these in the hosting project's environment variables (Vercel → Settings → Environment Variables), then redeploy. Never commit real values.
-
-| Variable | Value |
-| --- | --- |
-| `ADMIN_EMAIL` | Sign-in email |
-| `ADMIN_PASSWORD` | Sign-in password (use a long, unique one) |
-| `GITHUB_TOKEN` | Fine-grained token for this repository with **Contents: Read and write** |
-| `GITHUB_REPO`, `GITHUB_BRANCH` | Optional; default `maheshnarayen59-code/lrk-website` and `main` |
-
-Sign-in lasts 8 hours. The GitHub token stays on the server. Renew it before it expires.
-
-This needs a host that runs Next.js server routes (such as Vercel); the site is no longer a static-only export. Older notes below about `out/` and static hosting no longer apply.
+For local development, leave the storage variables blank; data is kept in `.data/`. The notes elsewhere in this file about static `out/` hosting and GitHub publishing are out of date.
 
 ## Configuration
 

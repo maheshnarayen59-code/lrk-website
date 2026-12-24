@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   CheckCircle2,
@@ -63,7 +64,7 @@ type Busy = "connect" | "reload" | "publish" | "image" | null;
 
 const categorySlugs = categories.map((category) => category.slug);
 const builtInBySlug = new Map(builtInCategories.map((category) => [category.slug, category]));
-/** Stay under the host's request size limit when several new photos go in one publish. */
+/** Keep one publish request a reasonable size when several new photos go in one publish. */
 const MAX_PUBLISH_BYTES = 4_000_000;
 
 class ApiError extends Error {
@@ -647,6 +648,7 @@ function CategoryPicturePanel({
 }
 
 export function AdminCatalogueEditor() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -928,6 +930,8 @@ export function AdminCatalogueEditor() {
       setSession(toSession(result));
       setOpen(new Set());
       setPublished(true);
+      // The header, search and price notice on this tab pick up the new catalogue.
+      router.refresh();
     } catch (error) {
       handleError(error);
     } finally {
@@ -1202,7 +1206,7 @@ export function AdminCatalogueEditor() {
             {published && (
               <p role="status" className="flex items-center gap-2 text-[0.88rem] font-semibold text-forest-900">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
-                Published. The website updates in about 1–3 minutes.
+                Published. The website is updated now.
               </p>
             )}
             {dirty && (

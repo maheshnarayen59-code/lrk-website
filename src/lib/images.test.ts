@@ -14,22 +14,22 @@ describe("upload path rules", () => {
     for (const extension of Object.values(IMAGE_TYPES)) {
       const path = uploadPath("products", extension);
       expect(isUploadPath(path), path).toBe(true);
-      expect(path.startsWith("/images/products/")).toBe(true);
+      expect(path.startsWith("/media/products/")).toBe(true);
       expect(path.endsWith(`.${extension}`)).toBe(true);
     }
-    expect(uploadPath("categories", "webp").startsWith("/images/categories/")).toBe(true);
+    expect(uploadPath("categories", "webp").startsWith("/media/categories/")).toBe(true);
     expect(uploadPath("products", "webp")).not.toBe(uploadPath("products", "webp"));
   });
 
   it("rejects other folders, other file types and unsafe paths", () => {
     for (const path of [
-      "/images/store/photo.webp",
-      "/images/products/../secret.webp",
-      "/images/products/photo.svg",
-      "/images/products/photo.JPG",
-      "images/products/photo.webp",
-      "/images/products/",
-      "/images/products/a b.webp",
+      "/media/store/photo.webp",
+      "/media/products/../secret.webp",
+      "/media/products/photo.svg",
+      "/media/products/photo.JPG",
+      "media/products/photo.webp",
+      "/media/products/",
+      "/media/products/a b.webp",
     ]) {
       expect(isUploadPath(path), path).toBe(false);
     }

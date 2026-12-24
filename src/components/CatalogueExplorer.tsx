@@ -2,11 +2,11 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import { LayoutGrid, PackageSearch, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
+import { useCatalogue } from "@/components/CatalogueProvider";
 import { ProductCard } from "@/components/ProductCard";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { SAMPLE_PRICING } from "@/config/pricing";
 import { categories } from "@/data/categories";
-import { products } from "@/data/products";
+import type { Product } from "@/data/products";
 import {
   CATALOGUE_ALL,
   SORT_OPTIONS,
@@ -25,8 +25,6 @@ type ExplorerState = {
   type: string;
   sort: SortOption;
 };
-
-const categoryCounts = countProductsByCategory(products, categories);
 
 /**
  * Filter state lives in the URL query string (`?q=&category=&type=&sort=`)
@@ -53,7 +51,7 @@ function getServerSearch(): string {
   return "";
 }
 
-function parseState(search: string): ExplorerState {
+function parseState(search: string, products: readonly Product[]): ExplorerState {
   const params = new URLSearchParams(search);
   const categoryRaw = params.get("category") ?? CATALOGUE_ALL;
   const category = categories.some((c) => c.slug === categoryRaw) ? categoryRaw : CATALOGUE_ALL;
@@ -68,10 +66,10 @@ function parseState(search: string): ExplorerState {
 }
 
 /** Update the query string in place (no history spam) and notify subscribers. */
-function replaceSearchParams(mutate: (params: URLSearchParams) => void) {
+function replaceSearchParams(products: readonly Product[], mutate: (params: URLSearchParams) => void) {
   const draft = new URLSearchParams(window.location.search);
   mutate(draft);
-  const state = parseState(`?${draft.toString()}`);
+  const state = parseState(`?${draft.toString()}`, products);
   const next = new URLSearchParams();
   // Keep the raw search text (including trailing spaces while typing).
   if (state.q) next.set("q", state.q);
@@ -89,7 +87,9 @@ function replaceSearchParams(mutate: (params: URLSearchParams) => void) {
 
 export function CatalogueExplorer() {
   const search = useSyncExternalStore(subscribeToLocation, getLocationSearch, getServerSearch);
-  const state = useMemo(() => parseState(search), [search]);
+  const { products, samplePricing } = useCatalogue();
+  const categoryCounts = useMemo(() => countProductsByCategory(products, categories), [products]);
+  const state = useMemo(() => parseState(search, products), [search, products]);
 
   const result = useMemo(
     () =>
@@ -98,7 +98,7 @@ export function CatalogueExplorer() {
         products,
         categories,
       ),
-    [state],
+    [state, products],
   );
 
   const activeCategory = result.activeCategory;
@@ -107,7 +107,7 @@ export function CatalogueExplorer() {
     : null;
   const typeOptions = useMemo(
     () => getTypeOptions(products, activeCategory),
-    [activeCategory],
+    [activeCategory, products],
   );
 
   const hasActiveFilters = Boolean(
@@ -115,7 +115,7 @@ export function CatalogueExplorer() {
   );
 
   function setCategory(slug: string) {
-    replaceSearchParams((params) => {
+    replaceSearchParams(products, (params) => {
       if (slug === CATALOGUE_ALL) {
         params.delete("category");
       } else {
@@ -130,7 +130,7 @@ export function CatalogueExplorer() {
   }
 
   function clearAll() {
-    replaceSearchParams((params) => {
+    replaceSearchParams(products, (params) => {
       params.delete("q");
       params.delete("category");
       params.delete("type");
@@ -139,27 +139,27 @@ export function CatalogueExplorer() {
   }
 
   function clearQuery() {
-    replaceSearchParams((params) => {
+    replaceSearchParams(products, (params) => {
       params.delete("q");
     });
   }
 
   function setQuery(value: string) {
-    replaceSearchParams((params) => {
+    replaceSearchParams(products, (params) => {
       if (value) params.set("q", value);
       else params.delete("q");
     });
   }
 
   function setType(value: string) {
-    replaceSearchParams((params) => {
+    replaceSearchParams(products, (params) => {
       if (value === CATALOGUE_ALL) params.delete("type");
       else params.set("type", value);
     });
   }
 
   function setSort(value: string) {
-    replaceSearchParams((params) => {
+    replaceSearchParams(products, (params) => {
       if (value === "featured") params.delete("sort");
       else params.set("sort", parseSortOption(value));
     });
@@ -483,7 +483,7 @@ export function CatalogueExplorer() {
         </div>
 
         <p className="mt-8 text-center text-[0.8rem] leading-relaxed text-ink-500">
-          {SAMPLE_PRICING ? (
+          {samplePricing ? (
             <>
               Sample MRP and giving prices are shown on every product for preview. Final prices,
               availability and delivery details are confirmed by our team on enquiry.

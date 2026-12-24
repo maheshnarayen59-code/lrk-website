@@ -1,6 +1,6 @@
 /** Rules for pictures used on the website, shared by the owner editor and its save route. */
 
-/** Prefix marking an image picked in the editor that has not been saved to GitHub yet. */
+/** Prefix marking an image picked in the editor that has not been published yet. */
 export const UPLOAD_PREFIX = "upload:";
 
 /** Picture types the owner may upload. */
@@ -27,19 +27,19 @@ export function isValidImageUrl(value: string): boolean {
   );
 }
 
-/** Path shape of a picture uploaded through the editor: /images/<kind>/<name>.<ext>. */
+/** Path shape of a picture uploaded through the editor: /media/<kind>/<name>.<ext>. */
 export const UPLOAD_PATH_PATTERN =
-  /^\/images\/(products|categories)\/[a-z0-9][a-z0-9-]*\.(jpg|png|webp|gif|avif)$/;
+  /^\/media\/(products|categories)\/[a-z0-9][a-z0-9-]*\.(jpg|png|webp|gif|avif)$/;
 
 export function isUploadPath(value: string): boolean {
   return UPLOAD_PATH_PATTERN.test(value);
 }
 
-/** Where an uploaded picture is stored once published. The name is unique so old photos stay intact. */
+/** The address an uploaded picture has once published. The name is unique so old photos stay intact. */
 export function uploadPath(kind: UploadKind, extension: string): string {
   const stamp = Date.now().toString(36);
   const random = Math.random().toString(36).slice(2, 8).padEnd(6, "0");
-  return `/images/${kind}/${stamp}-${random}.${extension}`;
+  return `/media/${kind}/${stamp}-${random}.${extension}`;
 }
 
 export function isPendingUpload(value: string): boolean {

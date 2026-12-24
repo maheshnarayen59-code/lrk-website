@@ -1,13 +1,16 @@
-import { SAMPLE_PRICING } from "@/config/pricing";
+"use client";
+
+import { useCatalogue } from "@/components/CatalogueProvider";
 import { site } from "@/data/site";
 
 export function AnnouncementBar() {
+  const { samplePricing } = useCatalogue();
   const items = [
     "Wholesaler · Distributor · Retailer",
     "Single-piece & bulk orders",
     site.onlineOrdering.shortNote,
     `Store hours ${site.hours.display}`,
-    SAMPLE_PRICING ? "Preview: sample prices shown" : "MRP & giving price shown",
+    samplePricing ? "Preview: sample prices shown" : "MRP & giving price shown",
   ];
 
   return (

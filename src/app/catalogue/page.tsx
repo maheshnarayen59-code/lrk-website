@@ -2,20 +2,23 @@ import type { Metadata } from "next";
 import { CatalogueExplorer } from "@/components/CatalogueExplorer";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/PageHero";
-import { SAMPLE_PRICING } from "@/config/pricing";
 import { categories } from "@/data/categories";
-import { products } from "@/data/products";
 import { productItemListJsonLd } from "@/lib/jsonld";
 import { buildMetadata } from "@/lib/seo";
+import { getCatalogue } from "@/lib/store";
 
-export const metadata: Metadata = buildMetadata({
+export async function generateMetadata(): Promise<Metadata> {
+  const { products } = await getCatalogue();
+  return buildMetadata({
   title: "Product Catalogue — Acupressure, Sujok, Magnetic Therapy & Wellness Products",
   description:
     `Browse the full LRK product catalogue: ${products.length} products across ${categories.length} categories including acupressure mats, Sujok rings, magnetic belts, acupuncture needles, TENS stimulators, cupping sets, massagers, charts and books. Check prices and enquire on WhatsApp — single piece or bulk; wholesale and retail in Hyderabad.`,
   path: "/catalogue/",
-});
+  });
+}
 
-export default function CataloguePage() {
+export default async function CataloguePage() {
+  const { products, samplePricing: SAMPLE_PRICING } = await getCatalogue();
   return (
     <>
       <PageHero

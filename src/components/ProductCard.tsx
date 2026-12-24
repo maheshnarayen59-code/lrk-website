@@ -1,9 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { SAMPLE_PRICING } from "@/config/pricing";
+import { useCatalogue } from "@/components/CatalogueProvider";
 import { categoryBySlug } from "@/data/categories";
-import { getProductPrice } from "@/data/prices";
 import type { Product } from "@/data/products";
 import { getPriceBreakdown } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,8 @@ type ProductCardProps = {
 
 export function ProductCard({ product, className, priority = false, sizes }: ProductCardProps) {
   const category = categoryBySlug[product.category];
-  const rawPrice = getProductPrice(product.slug);
+  const { prices, samplePricing } = useCatalogue();
+  const rawPrice = prices[product.slug];
   const price = rawPrice ? getPriceBreakdown(rawPrice) : null;
 
   return (
@@ -92,7 +94,7 @@ export function ProductCard({ product, className, priority = false, sizes }: Pro
                     Enquire
                   </span>
                 </div>
-                {SAMPLE_PRICING && (
+                {samplePricing && (
                   <p className="mt-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-ink-400">
                     Sample price
                   </p>

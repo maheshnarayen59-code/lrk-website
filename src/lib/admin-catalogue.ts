@@ -79,7 +79,7 @@ export function toDraft(product: Product, price: ProductPrice | undefined): Prod
   };
 }
 
-/** A picture shown in the editor that has not been saved to GitHub yet. */
+/** A picture shown in the editor that has not been published yet. */
 export type PendingUpload = { data: string; mime: string };
 
 export type UploadMap = Record<string, PendingUpload>;
@@ -257,7 +257,7 @@ export function parseCategoryImagesFile(text: string): CategoryOverrides {
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new PricingFileError("content/categories.json is not valid JSON. Fix the file on GitHub and reload.");
+    throw new PricingFileError("content/categories.json is not valid JSON. Fix the file and try again.");
   }
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     throw new PricingFileError("content/categories.json must contain a JSON object.");

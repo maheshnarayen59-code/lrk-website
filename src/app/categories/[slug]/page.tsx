@@ -16,29 +16,29 @@ import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/PageHero";
 import { ProductCard } from "@/components/ProductCard";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { SAMPLE_PRICING } from "@/config/pricing";
-import { categories, categoryBySlug } from "@/data/categories";
-import { products } from "@/data/products";
+import { categories, categoryBySlug, withCategoryImages } from "@/data/categories";
 import { site } from "@/data/site";
 import { countProductsByCategory } from "@/lib/catalogue";
 import { productItemListJsonLd } from "@/lib/jsonld";
 import { buildMetadata } from "@/lib/seo";
+import { getCatalogue } from "@/lib/store";
 import { categoryWhatsAppLink, telLink } from "@/lib/whatsapp";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return categories.map((category) => ({ slug: category.slug }));
+async function loadCategory(slug: string) {
+  const catalogue = await getCatalogue();
+  const category = withCategoryImages(catalogue.categoryImages).find((c) => c.slug === slug);
+  return { ...catalogue, category };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = categoryBySlug[slug];
-  if (!category) return { title: "Category not found" };
+  if (!categoryBySlug[slug]) return { title: "Category not found" };
+  const { products, samplePricing: SAMPLE_PRICING, category: found } = await loadCategory(slug);
+  const category = found!;
   const items = products.filter((p) => p.category === category.slug);
   const description =
     items.length > 0
@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CategoryPage({ params }: PageProps) {
   const { slug } = await params;
-  const category = categoryBySlug[slug];
+  const { products, samplePricing: SAMPLE_PRICING, category } = await loadCategory(slug);
   if (!category) notFound();
 
   const items = products.filter((p) => p.category === category.slug);

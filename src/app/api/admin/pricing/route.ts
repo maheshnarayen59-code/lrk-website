@@ -1,37 +1,19 @@
 import { builtInCategories, categories, categoryBySlug } from "@/data/categories";
-import type { Product } from "@/data/products";
 import { hasSession } from "@/lib/admin-auth";
 import {
-  CATEGORIES_FILE_PATH,
   NEW_PREFIX,
-  PRODUCTS_FILE_PATH,
   buildCatalogue,
   buildCategoryOverrides,
   emptyDraft,
-  parseCategoryImagesFile,
-  serializeCategoryImagesFile,
   validateCategoryImage,
   validateDraft,
   type CategoryImageDraft,
-  type CategoryOverrides,
   type PendingUpload,
   type ProductDraft,
   type UploadMap,
 } from "@/lib/admin-catalogue";
-import {
-  PRICING_FILE_PATH,
-  PricingFileError,
-  parsePricingFile,
-  serializePricingFile,
-} from "@/lib/admin-pricing";
-import {
-  GitHubError,
-  commitFiles,
-  fetchHeadSha,
-  fetchPricingFile,
-  fileExists,
-  type RepoConnection,
-} from "@/lib/github-contents";
+import { PricingFileError } from "@/lib/admin-pricing";
+import type { CatalogueData } from "@/lib/catalogue-data";
 import {
   IMAGE_TYPES,
   MAX_UPLOAD_BYTES,
@@ -39,6 +21,8 @@ import {
   isPendingUpload,
   isUploadPath,
 } from "@/lib/images";
+import { isMediaConfigured, putMedia } from "@/lib/media";
+import { ConflictError, isStorageConfigured, readCatalogue, writeCatalogue } from "@/lib/store";
 
 const categorySlugs = categories.map((category) => category.slug);
 const builtInPictures = Object.fromEntries(
@@ -50,49 +34,35 @@ const builtInPictures = Object.fromEntries(
 const MAX_PRODUCTS = 1000;
 const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
-function connection(): RepoConnection | null {
-  const token = process.env.GITHUB_TOKEN;
-  if (!token) return null;
-  const [owner, repo] = (process.env.GITHUB_REPO || "maheshnarayen59-code/lrk-website").split("/");
-  return { owner, repo, branch: process.env.GITHUB_BRANCH || "main", token };
-}
-
 function fail(error: string, status: number) {
   return Response.json({ error }, { status });
 }
 
 function failFrom(error: unknown) {
-  if (error instanceof GitHubError) return fail(error.message, error.kind === "conflict" ? 409 : 502);
+  if (error instanceof ConflictError) return fail(error.message, 409);
   if (error instanceof PricingFileError) return fail(error.message, 400);
+  console.error(error);
   return fail("Something went wrong. Please try again.", 500);
 }
 
-const NOT_CONFIGURED = "Saving is not set up yet. Add GITHUB_TOKEN in the hosting settings.";
+const NOT_CONFIGURED =
+  "Saving is not set up yet. Connect the database and picture storage in the hosting settings.";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** What the editor receives. `sha` identifies the version it is editing. */
+function respond(version: number, data: CatalogueData) {
+  return Response.json({ sha: String(version), ...data });
+}
+
 export async function GET() {
   if (!(await hasSession())) return fail("Please sign in.", 401);
-  const conn = connection();
-  if (!conn) return fail(NOT_CONFIGURED, 503);
+  if (!isStorageConfigured()) return fail(NOT_CONFIGURED, 503);
   try {
-    const sha = await fetchHeadSha(conn);
-    const at = { ...conn, branch: sha };
-    const [productsFile, pricingFile, categoriesFile] = await Promise.all([
-      fetchPricingFile(at, PRODUCTS_FILE_PATH),
-      fetchPricingFile(at, PRICING_FILE_PATH),
-      // Older repositories may not have the category picture file yet.
-      fetchPricingFile(at, CATEGORIES_FILE_PATH).catch((error: unknown) => {
-        if (error instanceof GitHubError && error.kind === "not_found") return null;
-        throw error;
-      }),
-    ]);
-    const { samplePricing, prices } = parsePricingFile(pricingFile.text);
-    const products = JSON.parse(productsFile.text) as Product[];
-    const categoryImages = categoriesFile ? parseCategoryImagesFile(categoriesFile.text) : {};
-    return Response.json({ sha, samplePricing, products, prices, categoryImages });
+    const { version, data } = await readCatalogue();
+    return respond(version, data);
   } catch (error) {
     return failFrom(error);
   }
@@ -118,7 +88,7 @@ function readCategoryDraft(value: unknown): CategoryImageDraft {
   };
 }
 
-/** Check every picture uploaded with this publish before it reaches GitHub. */
+/** Check every picture uploaded with this publish before it is stored. */
 function readUploads(value: unknown): UploadMap {
   if (value === undefined) return {};
   if (!isRecord(value)) {
@@ -159,8 +129,7 @@ function readUploads(value: unknown): UploadMap {
 
 export async function PUT(request: Request) {
   if (!(await hasSession())) return fail("Please sign in.", 401);
-  const conn = connection();
-  if (!conn) return fail(NOT_CONFIGURED, 503);
+  if (!isStorageConfigured() || !isMediaConfigured()) return fail(NOT_CONFIGURED, 503);
 
   const body = (await request.json().catch(() => null)) as {
     sha?: unknown;
@@ -169,9 +138,10 @@ export async function PUT(request: Request) {
     categories?: unknown;
     uploads?: unknown;
   } | null;
+  const version = typeof body?.sha === "string" ? Number(body.sha) : NaN;
   if (
-    typeof body?.sha !== "string" ||
-    typeof body.samplePricing !== "boolean" ||
+    !Number.isSafeInteger(version) ||
+    typeof body?.samplePricing !== "boolean" ||
     !Array.isArray(body.products) ||
     body.products.length === 0 ||
     body.products.length > MAX_PRODUCTS
@@ -211,59 +181,34 @@ export async function PUT(request: Request) {
     }
 
     const { products, prices } = buildCatalogue(drafts, uploads);
-    const categoryImages: CategoryOverrides = buildCategoryOverrides(
-      categoryDrafts,
-      uploads,
-      builtInPictures,
-    );
-
-    // Only pictures picked in this publish are written; old pictures stay where they are.
-    const uploadPaths = new Set<string>();
-    const collect = (value: string) => {
-      if (isPendingUpload(value)) uploadPaths.add(value.slice(UPLOAD_PREFIX.length));
-    };
-    drafts.forEach((draft) => collect(draft.image.trim()));
-    categoryDrafts.forEach((draft) => collect(draft.image.trim()));
-
-    const newPictures = [...uploadPaths].filter((path) => uploads[path]);
-    if (newPictures.length > 0) {
-      const at = { ...conn, branch: body.sha };
-      const alreadyThere = await Promise.all(
-        newPictures.map((path) => fileExists(at, `public${path}`)),
-      );
-      if (alreadyThere.some(Boolean)) {
-        throw new PricingFileError("That picture already exists on the website. Pick the photo again.");
-      }
-    }
-
-    const files: Record<string, string | { base64: string }> = {
-      [PRODUCTS_FILE_PATH]: `${JSON.stringify(products, null, 2)}\n`,
-      [PRICING_FILE_PATH]: serializePricingFile(
-        { samplePricing: body.samplePricing, prices },
-        products.map((product) => product.slug),
-      ),
-      [CATEGORIES_FILE_PATH]: serializeCategoryImagesFile(categoryImages),
-    };
-    for (const path of newPictures) {
-      files[`public${path}`] = { base64: uploads[path].data };
-    }
-
-    const pictureNote =
-      newPictures.length > 0
-        ? `, ${newPictures.length} new picture${newPictures.length === 1 ? "" : "s"}`
-        : "";
-    const sha = await commitFiles(conn, {
-      parentSha: body.sha,
-      message: `LRK admin: catalogue updated (${products.length} products${pictureNote})`,
-      files,
-    });
-    return Response.json({
-      sha,
-      samplePricing: body.samplePricing,
+    const data: CatalogueData = {
       products,
       prices,
-      categoryImages,
-    });
+      samplePricing: body.samplePricing,
+      categoryImages: buildCategoryOverrides(categoryDrafts, uploads, builtInPictures),
+    };
+
+    // Only pictures picked in this publish are stored; old pictures stay where they are.
+    const newPictures = new Set<string>();
+    for (const { image } of [...drafts, ...categoryDrafts]) {
+      const value = image.trim();
+      if (isPendingUpload(value)) newPictures.add(value.slice(UPLOAD_PREFIX.length));
+    }
+
+    // Refuse a stale editor before storing anything.
+    if ((await readCatalogue()).version !== version) throw new ConflictError();
+    // Pictures go first, so the website never points at one that is missing.
+    await Promise.all(
+      [...newPictures].map((path) =>
+        putMedia(
+          path.slice("/media/".length),
+          new Uint8Array(Buffer.from(uploads[path].data, "base64")),
+          uploads[path].mime,
+        ),
+      ),
+    );
+
+    return respond(await writeCatalogue(version, data), data);
   } catch (error) {
     return failFrom(error);
   }

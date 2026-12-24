@@ -5,10 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
-import { SAMPLE_PRICING } from "@/config/pricing";
+import { useCatalogue } from "@/components/CatalogueProvider";
 import { quickSearch } from "@/lib/catalogue";
-import { getProductPrice } from "@/data/prices";
-import { productCount } from "@/data/products";
 import { getPriceBreakdown } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +35,12 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   const trimmed = query.trim();
-  const results = useMemo(() => quickSearch(trimmed, { limit: 6 }), [trimmed]);
+  const { products, prices, samplePricing } = useCatalogue();
+  const productCount = products.length;
+  const results = useMemo(
+    () => quickSearch(trimmed, { limit: 6, products }),
+    [trimmed, products],
+  );
   const flatTargets = useMemo(
     () => [
       ...results.products.map((p) => ({ href: `/products/${p.slug}/` })),
@@ -206,7 +209,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
               <p className="mt-5 text-[0.82rem] leading-relaxed text-ink-500">
                 Search across {productCount} catalogue listings by product name, catalogue code, type
                 or category.{" "}
-                {SAMPLE_PRICING
+                {samplePricing
                   ? "Sample prices are shown for preview; our team confirms final prices and availability."
                   : "Prices shown are LRK’s current giving prices; availability is confirmed on enquiry."}
               </p>
@@ -253,7 +256,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
                     {results.products.map((product, index) => {
                       const targetIndex = index;
                       const isActive = activeIndex === targetIndex;
-                      const rawPrice = getProductPrice(product.slug);
+                      const rawPrice = prices[product.slug];
                       const price = rawPrice ? getPriceBreakdown(rawPrice) : null;
                       return (
                         <li key={product.slug}>
@@ -297,7 +300,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
                                         · {price.discountPercent}% off
                                       </span>
                                     )}
-                                    {SAMPLE_PRICING && (
+                                    {samplePricing && (
                                       <span className="text-gold-700"> · sample</span>
                                     )}
                                   </>

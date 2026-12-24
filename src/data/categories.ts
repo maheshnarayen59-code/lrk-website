@@ -245,15 +245,21 @@ const categoryImages =
   (categoryImagesFile as unknown as { categoryImages?: Record<string, CategoryImageOverride> })
     .categoryImages ?? {};
 
-export const categories: Category[] = baseCategories.map((category) => {
-  const override = categoryImages[category.slug];
-  if (!override) return category;
-  return {
-    ...category,
-    ...(override.image ? { image: override.image } : {}),
-    ...(override.imageAlt ? { imageAlt: override.imageAlt } : {}),
-  };
-});
+export function withCategoryImages(
+  overrides: Record<string, CategoryImageOverride>,
+): Category[] {
+  return baseCategories.map((category) => {
+    const override = overrides[category.slug];
+    if (!override) return category;
+    return {
+      ...category,
+      ...(override.image ? { image: override.image } : {}),
+      ...(override.imageAlt ? { imageAlt: override.imageAlt } : {}),
+    };
+  });
+}
+
+export const categories: Category[] = withCategoryImages(categoryImages);
 
 export const categoryBySlug: Record<string, Category> = Object.fromEntries(
   categories.map((c) => [c.slug, c]),

@@ -7,12 +7,14 @@ import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "./globals.css";
 
 import { AnnouncementBar } from "@/components/AnnouncementBar";
+import { CatalogueProvider } from "@/components/CatalogueProvider";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { PricingPreviewBar } from "@/components/PricingPreviewBar";
 import { site } from "@/data/site";
 import { organizationJsonLd } from "@/lib/jsonld";
+import { getCatalogue } from "@/lib/store";
 
 const defaultTitle = `${site.name} | Acupressure, Sujok & Wellness Products in Hyderabad`;
 
@@ -81,20 +83,27 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+// Pages are rendered per visit so a publish at /priceupdate/ shows straight away.
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const catalogue = await getCatalogue();
+
   return (
     <html lang="en-IN">
       <body className="bg-ivory-100 font-sans text-ink-900 antialiased">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        <AnnouncementBar />
-        <Header />
-        <PricingPreviewBar />
-        <main id="main-content" tabIndex={-1} className="outline-none">
-          {children}
-        </main>
-        <Footer />
+        <CatalogueProvider data={catalogue}>
+          <AnnouncementBar />
+          <Header />
+          <PricingPreviewBar />
+          <main id="main-content" tabIndex={-1} className="outline-none">
+            {children}
+          </main>
+          <Footer />
+        </CatalogueProvider>
         <JsonLd data={organizationJsonLd()} />
       </body>
     </html>

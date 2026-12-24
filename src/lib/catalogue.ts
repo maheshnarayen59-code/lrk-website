@@ -189,14 +189,14 @@ export function groupProductsByCategory(
 /** High-level search suggestions used by the header search dialog. */
 export function quickSearch(
   query: string,
-  options: { limit?: number } = {},
+  options: { limit?: number; products?: readonly Product[] } = {},
 ): { products: Product[]; categories: Category[] } {
   const limit = options.limit ?? 5;
   const trimmed = query.trim();
   if (!trimmed) return { products: [], categories: [] };
 
   return {
-    products: searchProducts(allProducts, trimmed).slice(0, limit),
+    products: searchProducts(options.products ?? allProducts, trimmed).slice(0, limit),
     categories: allCategories
       .filter((c) => {
         const hay = normaliseText(`${c.name} ${c.shortName} ${c.summary} ${c.subgroups.join(" ")}`);

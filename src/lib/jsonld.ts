@@ -1,6 +1,7 @@
 import type { Policy } from "@/data/policies";
 import type { Faq } from "@/data/faqs";
 import type { Product } from "@/data/products";
+import type { ProductPrice } from "@/lib/pricing";
 import { SAMPLE_PRICING } from "@/config/pricing";
 import { categoryBySlug } from "@/data/categories";
 import { getProductPrice } from "@/data/prices";
@@ -121,7 +122,7 @@ export function faqJsonLd(faqs: readonly Faq[]): Record<string, unknown> {
  */
 export function productJsonLd(
   product: Product,
-  options: { includeOffers?: boolean } = {},
+  options: { includeOffers?: boolean; price?: ProductPrice } = {},
 ): Record<string, unknown> {
   const category = categoryBySlug[product.category];
   const data: Record<string, unknown> = {
@@ -143,7 +144,7 @@ export function productJsonLd(
   }
 
   const includeOffers = options.includeOffers ?? !SAMPLE_PRICING;
-  const pricing = getProductPrice(product.slug);
+  const pricing = options.price ?? getProductPrice(product.slug);
   if (
     includeOffers &&
     pricing &&

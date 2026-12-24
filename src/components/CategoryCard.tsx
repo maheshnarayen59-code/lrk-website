@@ -1,9 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { useCatalogue } from "@/components/CatalogueProvider";
 import type { Category } from "@/data/categories";
-import { getProductPrice } from "@/data/prices";
-import { getProductsByCategory } from "@/data/products";
 import { formatINR, getPriceBreakdown } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
@@ -14,10 +15,13 @@ type CategoryCardProps = {
   className?: string;
 };
 
-export function CategoryCard({ category, index, productCount, className }: CategoryCardProps) {
+export function CategoryCard({ category: listed, index, productCount, className }: CategoryCardProps) {
+  const { products, prices, categories } = useCatalogue();
+  const category = categories.find((c) => c.slug === listed.slug) ?? listed;
   const hasProducts = productCount > 0;
-  const lowestPrice = getProductsByCategory(category.slug).reduce<number | null>((lowest, product) => {
-    const entry = getProductPrice(product.slug);
+  const inCategory = products.filter((p) => p.category === category.slug);
+  const lowestPrice = inCategory.reduce<number | null>((lowest, product) => {
+    const entry = prices[product.slug];
     const breakdown = entry ? getPriceBreakdown(entry) : null;
     if (!breakdown) return lowest;
     return lowest === null || breakdown.price < lowest ? breakdown.price : lowest;

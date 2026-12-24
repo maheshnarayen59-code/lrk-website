@@ -23,17 +23,11 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { LotusMark, WhatsAppIcon } from "@/components/icons";
 import { categories } from "@/data/categories";
 import { homeFaqs } from "@/data/faqs";
-import {
-  getFeaturedProducts,
-  heroProductSlugs,
-  heroTileCaptions,
-  productBySlug,
-  productCount,
-  products,
-} from "@/data/products";
+import { heroProductSlugs, heroTileCaptions } from "@/data/products";
 import { site } from "@/data/site";
 import { countProductsByCategory } from "@/lib/catalogue";
 import { buildMetadata } from "@/lib/seo";
+import { getCatalogue } from "@/lib/store";
 import { generalWhatsAppLink, telLink, wholesaleWhatsAppLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = buildMetadata({
@@ -51,23 +45,6 @@ const heroTileStyles = [
   "col-span-4 row-span-5 rounded-[1.1rem] sm:rounded-[1.6rem] ring-1 ring-gold-400/40",
   "col-span-4 row-span-5 rounded-[1.1rem] sm:rounded-[1.6rem] ring-1 ring-gold-400/40",
 ];
-
-// The owner can delete products, so missing hero picks are filled from the rest of the catalogue.
-const heroPicks = heroProductSlugs.flatMap((slug) => productBySlug[slug] ?? []);
-const heroTiles = [
-  ...heroPicks,
-  ...[...getFeaturedProducts(), ...products].filter(
-    (product, index, all) => !heroPicks.includes(product) && all.indexOf(product) === index,
-  ),
-]
-  .slice(0, heroTileStyles.length)
-  .map((product) => ({
-    slug: product.slug,
-    product,
-    caption: heroTileCaptions[product.slug] ?? product.name,
-  }));
-
-const categoryCounts = countProductsByCategory(products, categories);
 
 const trustFacts = [
   {
@@ -140,8 +117,29 @@ const orderSteps = [
   },
 ];
 
-export default function HomePage() {
-  const featured = getFeaturedProducts().slice(0, 8);
+export default async function HomePage() {
+  const { products } = await getCatalogue();
+  const productCount = products.length;
+  const categoryCounts = countProductsByCategory(products, categories);
+  const featuredProducts = products.filter((product) => product.featured);
+  const featured = featuredProducts.slice(0, 8);
+
+  // The owner can delete products, so missing hero picks are filled from the rest of the catalogue.
+  const heroPicks = heroProductSlugs.flatMap(
+    (slug) => products.find((product) => product.slug === slug) ?? [],
+  );
+  const heroTiles = [
+    ...heroPicks,
+    ...[...featuredProducts, ...products].filter(
+      (product, index, all) => !heroPicks.includes(product) && all.indexOf(product) === index,
+    ),
+  ]
+    .slice(0, heroTileStyles.length)
+    .map((product) => ({
+      slug: product.slug,
+      product,
+      caption: heroTileCaptions[product.slug] ?? product.name,
+    }));
 
   return (
     <>

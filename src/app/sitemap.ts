@@ -1,16 +1,17 @@
 import type { MetadataRoute } from "next";
 import { categories } from "@/data/categories";
 import { policies } from "@/data/policies";
-import { products } from "@/data/products";
 import { siteUrl } from "@/data/site";
+import { getCatalogue } from "@/lib/store";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 /**
  * Every indexable route. Pending policies are excluded until the owner
  * approves them (their pages are also noindex until then).
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { products } = await getCatalogue();
   const lastModified = new Date();
 
   const staticRoutes: Array<{ path: string; priority: number; changeFrequency: "weekly" | "monthly" }> = [
