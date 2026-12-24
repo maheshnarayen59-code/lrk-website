@@ -136,7 +136,9 @@ describe("policy, FAQ and site data", () => {
       "Policy information will be updated before online checkout.",
     );
     for (const policy of policies) {
-      expect(policy.approved, policy.slug).toBe(policy.slug === "privacy-policy");
+      expect(policy.approved, policy.slug).toBe(
+        policy.slug === "privacy-policy" || policy.slug === "terms-and-conditions",
+      );
       expect(policy.sections.length).toBeGreaterThan(0);
       expect(policy.statusNote.length).toBeGreaterThan(10);
     }

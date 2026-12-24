@@ -187,25 +187,97 @@ export const policies: Policy[] = [
     slug: "terms-and-conditions",
     title: "Terms & Conditions",
     shortTitle: "Terms & Conditions",
-    summary: "The terms that will apply to using this website and ordering from LRK.",
-    approved: false,
-    statusNote: PENDING_STATUS_NOTE,
+    summary: "The terms that apply to using this website and ordering from LRK.",
+    approved: true,
+    lastUpdated: "24 December 2026",
+    statusNote: "Approved by the owner of LRK Acupressure Healthcare Systems.",
     sections: [
       {
-        heading: "What is true today",
-        bullets: [
-          "This website is a product catalogue and enquiry platform. Online checkout is not live and no payment is collected here.",
-          "Each product listing shows an MRP alongside LRK’s giving price. Availability, quantity pricing and order acceptance are confirmed by our team before any order is finalised.",
-          "Catalogue codes and product details refer to our catalogue range and are confirmed on enquiry. Product photographs are representative catalogue images.",
-          "Cash on Delivery is not available.",
-          "Online orders are currently accepted within Hyderabad city only.",
+        heading: "1. About Us",
+        paragraphs: [
+          "LRK Acupressure Healthcare Systems, Hyderabad, is a wholesaler, distributor and retailer of acupressure, acupuncture, Sujok, magnetic therapy, orthopaedic support, physiotherapy, massage and wellness products. We are not a manufacturer.",
+          "By using this website or ordering from us, you agree to these Terms & Conditions.",
         ],
       },
       {
-        heading: "What will be added before online checkout",
+        heading: "2. Catalogue and Enquiries",
         paragraphs: [
-          "Full terms of sale — including order acceptance, pricing and taxes, payment methods, delivery, cancellation, returns and liability — will be published here before online checkout is enabled.",
-          "For a copy of the terms that currently apply to your purchase or enquiry, or for any clarification, contact LRK using the details on the Contact page.",
+          "This website is a product catalogue and enquiry service. It has no online checkout and collects no payment. Orders are placed with our team on WhatsApp, by phone, by email or at our store.",
+          "Photographs are for identification. Please confirm the model, size, pack contents and price with our team before ordering.",
+        ],
+      },
+      {
+        heading: "3. Prices",
+        paragraphs: [
+          "Product listings show the MRP and our giving price. Prices marked “sample” are not final. The price confirmed by our team applies to your order.",
+          "We may decline an order if an item is unavailable or a price was shown in error.",
+        ],
+      },
+      {
+        heading: "4. Ordering and Acceptance",
+        paragraphs: [
+          "An order is accepted only when our team confirms it in writing, for example on WhatsApp, by message or by email.",
+        ],
+      },
+      {
+        heading: "5. Payment",
+        paragraphs: [
+          "Cash on Delivery is not available, and no payment is collected through this website. Payment methods are confirmed by our team before you pay. We never ask for your PIN or OTP.",
+        ],
+      },
+      {
+        heading: "6. Delivery",
+        paragraphs: [
+          "Online orders are accepted within Hyderabad city only. Delivery charges depend on your location and distance and are confirmed before you order. The usual delivery time is confirmed when your order is accepted.",
+        ],
+      },
+      {
+        heading: "7. Wholesale and Bulk Orders",
+        paragraphs: [
+          "Price, availability and delivery for wholesale and bulk orders are confirmed for each order. Any minimum order quantity or advance payment is confirmed in writing before the order is accepted.",
+        ],
+      },
+      {
+        heading: "8. Cancellation",
+        paragraphs: [
+          "You may cancel your order at no charge before it is dispatched by contacting us on WhatsApp or by phone with your order details. Once an order is dispatched, cancellation may not be possible.",
+        ],
+      },
+      {
+        heading: "9. Returns and Refunds",
+        paragraphs: [
+          "Please check your order when it arrives. Report any damaged, defective, missing or wrong item within 48 hours of delivery, with photographs, so our team can review it.",
+          "For hygiene and safety reasons, opened or used products — including acupuncture needles, cupping sets and other personal-use items — cannot be returned or exchanged unless they arrived damaged, defective or incorrect.",
+          "Other items may be returned in unopened, unused condition within 7 days of delivery. Approved refunds are made by the same method used for payment, or by UPI or bank transfer, within 7 working days of approval.",
+        ],
+      },
+      {
+        heading: "10. Health Information",
+        paragraphs: [
+          "The content on this website is for general product information only and is not medical advice. We do not promise any health result. Consult a qualified healthcare professional before using products, especially if you are pregnant or have a medical condition.",
+        ],
+      },
+      {
+        heading: "11. Liability and Your Rights",
+        paragraphs: [
+          "Nothing in these terms limits your rights under Indian consumer protection law.",
+        ],
+      },
+      {
+        heading: "12. Disputes and Changes",
+        paragraphs: [
+          "Please contact us first so we can try to resolve any concern. These terms are governed by Indian law, and disputes are subject to the jurisdiction of the competent courts in Hyderabad.",
+          "We may update these terms from time to time. Any changes will be published on this page with a revised Last Updated date.",
+        ],
+      },
+      {
+        heading: "13. Contact",
+        paragraphs: ["For any question about these terms, contact LRK Acupressure Healthcare Systems:"],
+        bullets: [
+          "Phone / WhatsApp: +91 90325 19502",
+          "Email: acupressurelrk@gmail.com",
+          "Store: Ramkoti, Hyderabad, Telangana, India",
+          "Website: https://www.acupressurelrkhealthcare.in",
         ],
       },
     ],
