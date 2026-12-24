@@ -137,7 +137,7 @@ describe("policy, FAQ and site data", () => {
     );
     for (const policy of policies) {
       expect(policy.approved, policy.slug).toBe(
-        ['privacy-policy', 'terms-and-conditions', 'shipping-policy', 'returns-refunds'].includes(policy.slug),
+        ['privacy-policy', 'terms-and-conditions', 'shipping-policy', 'returns-refunds', 'disclaimer'].includes(policy.slug),
       );
       expect(policy.sections.length).toBeGreaterThan(0);
       expect(policy.statusNote.length).toBeGreaterThan(10);

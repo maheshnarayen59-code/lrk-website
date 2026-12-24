@@ -212,8 +212,8 @@ export default function AboutPage() {
               </h2>
             </div>
             <p className="max-w-sm text-[0.86rem] leading-relaxed text-ink-500 md:text-right">
-              Everything on this page is owner-confirmed business information. Policies and online
-              checkout are still being finalised.
+              Everything on this page is owner-confirmed business information. Our policies are
+              published at the bottom of every page, and online checkout is not live yet.
             </p>
           </div>
 

@@ -566,34 +566,86 @@ export const policies: Policy[] = [
     slug: "disclaimer",
     title: "Disclaimer",
     shortTitle: "Disclaimer",
-    summary: "Important information about the content, products and links on this website.",
-    approved: false,
-    statusNote: PENDING_STATUS_NOTE,
+    summary: "Important information about website content, product use and health information.",
+    approved: true,
+    lastUpdated: "24 December 2026",
+    statusNote: "Approved by the owner of LRK Acupressure Healthcare Systems.",
     sections: [
       {
-        heading: "General information only",
+        heading: "1. General Information",
         paragraphs: [
-          "The content on this website is provided for general product identification and enquiry purposes. It is not medical advice, diagnosis or treatment guidance, and it is not a substitute for consultation with a qualified healthcare professional.",
-          "Product names, catalogue codes and descriptions are used to identify items in the LRK catalogue. Model details, pack contents and suitability should be confirmed with our team when enquiring.",
+          "The information provided on the LRK Acupressure Healthcare Systems website is intended for general informational and educational purposes.",
+          "We offer a range of acupressure, acupuncture, physiotherapy, rehabilitation, wellness, and related healthcare support products for retail and wholesale customers.",
+          "Although we make reasonable efforts to keep the information on our website accurate and updated, we do not guarantee that all product descriptions, images, specifications, or other content are always complete, current, or error-free.",
         ],
       },
       {
-        heading: "Business role and pricing",
+        heading: "2. Not Medical Advice",
         paragraphs: [
-          "LRK Acupressure Healthcare Systems is a wholesaler, distributor and retailer — not a manufacturer. Product listings show an MRP alongside LRK’s giving price; availability and any bulk pricing are confirmed by our team before any order is finalised.",
+          "The information available on this website is not intended to replace professional medical advice, diagnosis, or treatment.",
+          "Our website content and product descriptions should not be considered medical recommendations.",
+          "Customers should consult a qualified healthcare professional before using any product for a medical condition, injury, pain, or other health concern.",
         ],
       },
       {
-        heading: "External links",
+        heading: "3. No Guarantee of Health Results",
         paragraphs: [
-          "This website links to third-party services such as WhatsApp, Instagram and Google Maps for communication and directions. Those services are governed by their own terms and privacy practices.",
+          "Acupressure, massage, physiotherapy, and wellness products may be used for different purposes depending on the product and individual needs.",
+          "However, we do not guarantee that any product will cure, prevent, diagnose, or provide relief from a particular disease, medical condition, or health problem.",
+          "Individual experiences and results may vary.",
         ],
       },
       {
-        heading: "What will be added before online checkout",
+        heading: "4. Product Usage and Safety",
         paragraphs: [
-          "This disclaimer will be reviewed and expanded alongside the other policies before online checkout is enabled.",
+          "Customers are responsible for reading and following the product instructions, warnings, and safety guidelines before using any product.",
+          "Certain products may require professional guidance, particularly acupuncture instruments, electrotherapy devices, rehabilitation equipment, and other specialised healthcare products.",
+          "Do not use a product in a way that conflicts with its instructions or recommended safety precautions.",
+          "If you experience discomfort or an unexpected reaction while using a product, discontinue use and seek appropriate professional guidance.",
         ],
+      },
+      {
+        heading: "5. Product Images and Descriptions",
+        paragraphs: [
+          "We make reasonable efforts to display product images and descriptions accurately.",
+          "However, actual product appearance, colour, packaging, design, or accessories may vary slightly depending on availability or product updates.",
+          "Customers are encouraged to contact our team for clarification about product specifications, availability, and suitability before placing an order.",
+        ],
+      },
+      {
+        heading: "6. External Links",
+        paragraphs: [
+          "Our website may contain links to third-party websites or resources for additional information or convenience.",
+          "LRK Acupressure Healthcare Systems does not control or take responsibility for the content, accuracy, privacy practices, or services provided by external websites.",
+          "Visiting third-party websites is at the user's discretion.",
+        ],
+      },
+      {
+        heading: "7. Limitation of Responsibility",
+        paragraphs: [
+          "To the extent permitted by applicable law, LRK Acupressure Healthcare Systems is not responsible for losses or damages arising from improper product usage, failure to follow product instructions, or reliance on general website information without obtaining appropriate professional advice.",
+          "Nothing in this disclaimer excludes or limits any liability or customer rights that cannot legally be excluded under applicable Indian law.",
+        ],
+      },
+      {
+        heading: "8. Website Information and Updates",
+        paragraphs: [
+          "We may update product information, website content, prices, availability, and policies from time to time without prior notice.",
+          "Customers are encouraged to review the latest information before placing an order.",
+        ],
+      },
+      {
+        heading: "9. Contact Us",
+        paragraphs: [
+          "If you have questions about this Disclaimer or need clarification about any product, please contact LRK Acupressure Healthcare Systems.",
+        ],
+        bullets: [
+          "Phone / WhatsApp: +91 90325 19502",
+          "Email: acupressurelrk@gmail.com",
+          "Website: https://www.acupressurelrkhealthcare.in",
+          "Store PIN Code: 500001",
+        ],
+        closing: ["Thank you for visiting LRK Acupressure Healthcare Systems."],
       },
     ],
   },

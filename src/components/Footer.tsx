@@ -10,6 +10,7 @@ import { generalWhatsAppLink, telLink } from "@/lib/whatsapp";
 export function Footer() {
   const year = new Date().getFullYear();
   const [primaryPhone, secondaryPhone] = site.phones;
+  const hasPendingPolicies = policies.some((policy) => !policy.approved);
 
   return (
     <footer className="relative overflow-hidden bg-forest-950 text-ivory-100">
@@ -208,8 +209,8 @@ export function Footer() {
               ))}
             </div>
             <p className="max-w-md text-[0.78rem] leading-relaxed text-ivory-100/45 lg:text-right">
-              {POLICY_PENDING_MESSAGE} Online checkout is not live yet. Cash on Delivery is not
-              available.
+              {hasPendingPolicies && `${POLICY_PENDING_MESSAGE} `}Online checkout is not live yet.
+              Cash on Delivery is not available.
             </p>
           </div>
 
