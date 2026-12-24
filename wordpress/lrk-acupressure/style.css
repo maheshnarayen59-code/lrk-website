@@ -1,0 +1,53 @@
+/*
+Theme Name: LRK Acupressure Healthcare Systems
+Theme URI: https://acupressurelrkhealthcare.in/
+Author: LRK Acupressure Healthcare Systems
+Description: Custom catalogue theme for LRK Acupressure Healthcare Systems, Hyderabad. WooCommerce holds the product catalogue; the theme provides the approved LRK design, WhatsApp enquiry hand-off forms, sample-pricing preview mode and a one-click starter-content importer under LRK Store.
+Version: 1.0.0
+Requires at least: 6.5
+Tested up to: 7.2
+Requires PHP: 8.1
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: lrk-acupressure
+Tags: custom-menu, custom-logo, translation-ready
+*/
+
+/* The compiled design system lives in assets/css/lrk.css. These rules only
+   cover small WordPress-specific or no-JavaScript behaviours. */
+
+[hidden] {
+  display: none !important;
+}
+
+.lrk-nojs .lrk-js-only {
+  display: none !important;
+}
+
+/* WordPress small-screen admin bar is hidden on the public site, but keep the
+   sticky header usable if a plugin forces it back on. */
+@media screen and (max-width: 782px) {
+  body.admin-bar .site-header-sticky {
+    top: 46px;
+  }
+}
+
+@media screen and (min-width: 783px) {
+  body.admin-bar .site-header-sticky {
+    top: 32px;
+  }
+}
+
+/* Safer tap targets on touch screens for footer policy links. */
+@media (pointer: coarse) {
+  footer a.inline-flex {
+    min-height: 1.75rem;
+  }
+}
+
+/* Keep focus rings visible on form error focus jumps. */
+.lrk-field-focus {
+  outline: 2px solid #b08d3f;
+  outline-offset: 2px;
+  border-radius: 0.9rem;
+}

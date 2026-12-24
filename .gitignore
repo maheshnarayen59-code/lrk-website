@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+.asset-review.jpg
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+/lrk-acupressure (*).zip
+wordpress/lrk-acupressure.zip.tmp

@@ -1,0 +1,278 @@
+[
+ {
+  "slug": "acupressure-instruments",
+  "name": "Acupressure Instruments",
+  "shortName": "Acupressure",
+  "summary": "Mats, slippers, khadau, twisters and hand-held acupressure tools.",
+  "description": "Browse acupressure mats, acupressure slippers, wooden khadau, twisters and related instruments listed in the LRK catalogue. Models and variants are confirmed by our team on enquiry.",
+  "image": "/images/categories/acupressure-instruments.webp",
+  "imageAlt": "Acupuncture instruments display — acupuncture needles, stainless steel jars, cupping tools, alcohol pads and moxa rolls",
+  "coverProduct": null,
+  "icon": "hand",
+  "subgroups": [
+   "Acupressure mats",
+   "Acupressure slippers",
+   "Khadau",
+   "Twisters & discs",
+   "Hand-held tools"
+  ]
+ },
+ {
+  "slug": "sujok-acupressure-instruments",
+  "name": "Sujok Acupressure Instruments",
+  "shortName": "Sujok",
+  "summary": "Sujok rings, ball rings, paper tape and finger tools.",
+  "description": "Sujok rings, massage rings, ball rings, paper tape and related Sujok instruments from the LRK catalogue. Ask us about available models and set options.",
+  "image": "/images/categories/sujok-acupressure-instruments.webp",
+  "imageAlt": "Sujok Acupressure Instruments display — hand and foot therapy tools, rollers, rings, needles and reflexology charts",
+  "coverProduct": null,
+  "icon": "sujok",
+  "subgroups": [
+   "Sujok rings",
+   "Ball rings",
+   "Paper tape",
+   "Jimmy & finger tools",
+   "Sujok kits"
+  ]
+ },
+ {
+  "slug": "magnetic-instruments",
+  "name": "Magnetic Instruments",
+  "shortName": "Magnetic Therapy",
+  "summary": "Magnetic bed sheets, belts, magnets and magnetic accessories.",
+  "description": "Explore magnetic bed sheets, back and belly belts, shoulder belts, high-power magnets and other magnetic therapy instruments listed in the LRK catalogue.",
+  "image": "/images/categories/magnetic-instruments.webp",
+  "imageAlt": "Magnetic therapy instruments display — magnetic therapy belt, knee support, cervical collar, copper and steel bracelets, magnets, magnetic strap and foot massager",
+  "coverProduct": null,
+  "icon": "magnet",
+  "subgroups": [
+   "Magnetic bed sheets",
+   "Magnetic belts",
+   "High-power magnets",
+   "Magnetic accessories",
+   "Magnetic water stands"
+  ]
+ },
+ {
+  "slug": "orthopaedic-surgical-supports",
+  "name": "Orthopaedic & Surgical Supports",
+  "shortName": "Ortho Supports",
+  "summary": "Lumbar, posture, knee, cervical, wrist and ankle supports.",
+  "description": "LRK supplies orthopaedic and surgical supports including lumbar and sacro belts, posture braces, knee caps, cervical collars, abdominal belts, arm slings, wrist, ankle, shoulder, calf and elbow supports. Product model details for this category are being added — contact us for the available range.",
+  "image": "/images/categories/orthopaedic-surgical-supports.webp",
+  "imageAlt": "Orthopaedic and surgical supports display — back support belt, knee cap support, cervical collar, posture corrector, wrist support, elbow support, ankle support, shoulder support and leg immobilizer",
+  "coverProduct": null,
+  "icon": "support",
+  "subgroups": [
+   "Lumbar & sacro belts",
+   "Posture braces",
+   "Knee caps",
+   "Cervical collars",
+   "Abdominal belts",
+   "Limb supports"
+  ],
+  "rangeOnEnquiry": [
+   "Lumbar sacro belt",
+   "Posture brace",
+   "Knee cap",
+   "Cervical collar",
+   "Abdominal belt",
+   "Arm sling",
+   "Wrist support",
+   "Ankle support",
+   "Shoulder support",
+   "Calf support",
+   "Elbow support"
+  ]
+ },
+ {
+  "slug": "acupuncture-products",
+  "name": "Acupuncture Products",
+  "shortName": "Acupuncture",
+  "summary": "Acupuncture needles, Sujok needles, tubes and ear seeds.",
+  "description": "Acupuncture needles in multiple pack formats, Sujok hand acupuncture needles, guide tubes and Vaccaria ear seeds from the LRK catalogue. Sizes and pack configurations are confirmed on enquiry.",
+  "image": "/images/categories/acupuncture-products.webp",
+  "imageAlt": "Acupuncture products display — acupuncture needles, ear model, human body meridian model, moxa rolls, cupping jars, guasha stone, ear seeds and therapy tools",
+  "coverProduct": null,
+  "icon": "needle",
+  "subgroups": [
+   "Acupuncture needles",
+   "Sujok needles",
+   "Guide tubes",
+   "Ear seeds"
+  ]
+ },
+ {
+  "slug": "electrotherapy-stimulators",
+  "name": "Electrotherapy & Stimulators",
+  "shortName": "Stimulators",
+  "summary": "TENS units, multi-channel stimulators and electro probes.",
+  "description": "Browse TENS units and electro stimulator machines in different channel configurations, along with Sujok electro probes and related equipment. Current models are confirmed by our team.",
+  "image": "/images/categories/electrotherapy-stimulators.webp",
+  "imageAlt": "Electrotherapy and stimulators display — LRK TENS machine, EMS stimulator, IFT interferential therapy unit and ultrasonic therapy device",
+  "coverProduct": null,
+  "icon": "zap",
+  "subgroups": [
+   "TENS stimulators",
+   "Multi-channel stimulators",
+   "Sujok electro probes",
+   "Pads & leads"
+  ]
+ },
+ {
+  "slug": "physiotherapy-rehabilitation",
+  "name": "Physiotherapy & Rehabilitation",
+  "shortName": "Physio & Rehab",
+  "summary": "Traction equipment, exercisers and rehabilitation aids.",
+  "description": "Physiotherapy and rehabilitation equipment including spine traction machines, walker-chi exercisers and muscle stimulators. Ask us for the current models available.",
+  "image": "/images/categories/physiotherapy-rehabilitation.webp",
+  "imageAlt": "Physiotherapy and rehabilitation equipment display — exercise ball, yoga mats, foam rollers, TENS unit, massage gun, balance disc, knee support, resistance bands and rehab accessories",
+  "coverProduct": null,
+  "icon": "rehab",
+  "subgroups": [
+   "Traction equipment",
+   "Exercisers",
+   "Muscle stimulators",
+   "Rehabilitation aids"
+  ]
+ },
+ {
+  "slug": "cupping-hijama",
+  "name": "Cupping & Hijama",
+  "shortName": "Cupping & Hijama",
+  "summary": "Vacuum cupping sets, cups, pumps and cupping accessories.",
+  "description": "Vacuum cupping sets in multiple configurations — plastic, rotary, economy and sets with Guasha and oil — plus cupping accessories from the LRK catalogue.",
+  "image": "/images/categories/cupping-hijama.webp",
+  "imageAlt": "Cupping and hijama therapy set display — vacuum cupping cups with hand pump, LRK therapy kit bag, oil bottle, cotton jar, alcohol swabs, tweezers, roller towel and a cup application illustration",
+  "coverProduct": null,
+  "icon": "cupping",
+  "subgroups": [
+   "Vacuum cupping sets",
+   "Cupping pumps & cups",
+   "Digital cupping",
+   "Guasha & oil sets"
+  ]
+ },
+ {
+  "slug": "massage-equipment",
+  "name": "Massage Equipment",
+  "shortName": "Massage",
+  "summary": "Hand-held massagers, percussion devices and body-care tools.",
+  "description": "Massage equipment from the LRK range, including hand-held body massagers, multiplex massagers, cordless neck and shoulder massagers and percussion massage guns.",
+  "image": "/images/categories/massage-equipment.webp",
+  "imageAlt": "Massage equipment display — foot massager, neck and shoulder massager, percussion massage gun, back massager, handheld body massager, wooden and foam rollers, spiky balls and a woman wearing a shoulder massager",
+  "coverProduct": null,
+  "icon": "massage",
+  "subgroups": [
+   "Hand-held massagers",
+   "Multiplex massagers",
+   "Neck & shoulder massagers",
+   "Massage guns"
+  ]
+ },
+ {
+  "slug": "yoga-naturopathy",
+  "name": "Yoga & Naturopathy",
+  "shortName": "Yoga & Naturopathy",
+  "summary": "Neti pots, yoga exercisers, hand grips and naturopathy tools.",
+  "description": "Yoga and naturopathy items including neti pots, yoga rope exercisers, hand grips, hand exercisers and portable steam sauna units. Ask us about current options.",
+  "image": "/images/categories/yoga-naturopathy.webp",
+  "imageAlt": "Yoga and naturopathy display — woman meditating on a mat, yoga mats, blocks and ring, acupressure mat and pillow, copper lota, neti pot, salt lamp, steam inhaler, herbs, mud bowl, towel and spiky ball",
+  "coverProduct": null,
+  "icon": "yoga",
+  "subgroups": [
+   "Neti pots",
+   "Yoga exercisers",
+   "Hand grips",
+   "Hand exercisers",
+   "Steam & sauna"
+  ]
+ },
+ {
+  "slug": "pyramid-vaastu",
+  "name": "Pyramid & Vaastu Products",
+  "shortName": "Pyramid & Vaastu",
+  "summary": "Pyramids, yantras, vastu plates and bagua accessories.",
+  "description": "Pyramid and Vaastu products including pyramid sets, Swastik and Om yantras, Navgrah plates and Bagua accessories from the LRK catalogue.",
+  "image": "/images/categories/pyramid-vaastu.webp",
+  "imageAlt": "Pyramid and Vaastu products display — glass, rainbow, golden, clear quartz and copper pyramids, Vaastu yantra plate, brass compass, crystal spheres on stands, stepped golden pyramid, copper tower, rudraksha beads, Buddha statue and copper pyramid plates",
+  "coverProduct": null,
+  "icon": "pyramid",
+  "subgroups": [
+   "Pyramid sets",
+   "Yantras",
+   "Navgrah plates",
+   "Bagua & Vaastu accessories"
+  ]
+ },
+ {
+  "slug": "guasha-moxa-tools",
+  "name": "Guasha & Moxa Tools",
+  "shortName": "Guasha & Moxa",
+  "summary": "Scraping boards, oils and moxa-related tools.",
+  "description": "Guasha and moxa tools listed in the LRK catalogue, including scraping boards, oils and moxa rolls. Contact us for the available moxa items and pack sizes.",
+  "image": "/images/categories/guasha-moxa-tools.webp",
+  "imageAlt": "Guasha and moxa tools display — green, pink, black and purple guasha boards with a stand, essential oil dropper bottle, moxa rolls, wooden moxa box with moxa sticks, moxa burner, brass moxa roller, bowl of moxa, towel and flowers, with an inset of moxibustion on the shoulder",
+  "coverProduct": null,
+  "icon": "guasha",
+  "subgroups": [
+   "Guasha boards",
+   "Scraping oils",
+   "Moxa rolls & accessories"
+  ]
+ },
+ {
+  "slug": "beauty-instruments",
+  "name": "Beauty Instruments",
+  "shortName": "Beauty",
+  "summary": "Facial and beauty tools from the professional catalogue.",
+  "description": "Beauty instruments from the professional catalogue, including derma rollers, face rollers, guasha boards and facial tools. Contact us for the available models and details.",
+  "image": "/images/categories/beauty-instruments.webp",
+  "imageAlt": "Beauty instruments display — pink and green jade face rollers, pink and green guasha boards, derma roller, facial cupping cup, skin scrubber, LED light therapy device, facial cleansing brush, golden face massage bar, serum bottle and flowers, with a woman using a face roller",
+  "coverProduct": null,
+  "icon": "beauty",
+  "subgroups": [
+   "Derma rollers",
+   "Facial tools",
+   "Beauty accessories"
+  ],
+  "rangeOnEnquiry": [
+   "Derma rollers",
+   "Facial massagers",
+   "Beauty tools & accessories"
+  ]
+ },
+ {
+  "slug": "anatomy-models-charts",
+  "name": "Anatomy Models & Charts",
+  "shortName": "Models & Charts",
+  "summary": "Acupuncture models, meridian charts and reflexology charts.",
+  "description": "Human anatomy and acupuncture body models, ear models and educational wall charts covering meridians, Sujok and reflexology points.",
+  "image": "/images/categories/anatomy-models-charts.webp",
+  "imageAlt": "Anatomy models and charts display — head and neck model, acupuncture point and muscle body models, torso organ model, spine and pelvis model, knee joint model, reflexology foot and hand models, with acupuncture point, human anatomy, skeleton and reflexology wall charts",
+  "coverProduct": null,
+  "icon": "anatomy",
+  "subgroups": [
+   "Acupuncture body models",
+   "Ear models",
+   "Meridian charts",
+   "Reflexology charts"
+  ]
+ },
+ {
+  "slug": "books-publications",
+  "name": "Books & Publications",
+  "shortName": "Books",
+  "summary": "Reference books on Sujok, magnetic therapy and instruments.",
+  "description": "Reference and educational books from the LRK catalogue, covering Sujok therapy, magnetic therapy instruments and related subjects.",
+  "image": "/images/categories/books-publications.webp",
+  "imageAlt": "Books and publications display — LRK guide books on acupressure therapy, acupuncture for health, Sujok therapy, reflexology, yoga and naturopathy, cupping and hijama therapy and Vaastu and energy healing, with stacks of anatomy, meridian, pain management and self-healing books and an open illustrated book",
+  "coverProduct": null,
+  "icon": "book",
+  "subgroups": [
+   "Sujok books",
+   "Magnetic therapy books",
+   "Instrument reference books"
+  ]
+ }
+]

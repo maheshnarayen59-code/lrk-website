@@ -1,0 +1,467 @@
+/* ==========================================================================
+   LRK studio visuals + 3D showcase
+   - Square, edge-to-edge product frames (all catalogue visuals are 1024×1024)
+   - Pointer-driven 3D tilt + light glare on product cards, hero collage and
+     the product-page stage (JS adds .lrk-tilt-on; disabled for touch and
+     prefers-reduced-motion)
+   - "3D view" modal: rotate / tilt / zoom the studio photograph
+   ========================================================================== */
+
+/* 1. Image alignment ------------------------------------------------------ */
+.media-frame > img.lrk-studio-img,
+.media-frame > img[src*="/images/products/"],
+.media-frame > img[src*="/images/categories/"] {
+  object-fit: cover;
+  object-position: center;
+  padding: 0;
+}
+
+.lrk-studio-img {
+  background: #f6efe0;
+}
+
+/* Keep the corner badges readable over light studio visuals. */
+.media-frame > .backdrop-blur {
+  z-index: 2;
+}
+
+/* 2. 3D tilt on cards, hero collage and product stage --------------------- */
+.lrk-tilt-on article[data-lrk-slug] {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s ease, border-color 0.45s ease;
+}
+
+.lrk-tilt-on article[data-lrk-slug].is-tilting {
+  transform: perspective(1000px) rotateX(var(--lrk-rx, 0deg)) rotateY(var(--lrk-ry, 0deg));
+  border-color: rgba(217, 189, 121, 0.85);
+  box-shadow: 0 32px 60px -30px rgba(7, 31, 25, 0.5),
+    0 16px 28px -20px rgba(176, 140, 74, 0.4);
+  z-index: 3;
+}
+
+.lrk-tilt-on article[data-lrk-slug]::after,
+.lrk-tilt-on a.media-frame[href*="/products/"]::before,
+.lrk-tilt-on [data-lrk-stage]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    460px circle at var(--lrk-mx, 50%) var(--lrk-my, 0%),
+    rgba(255, 255, 255, 0.36),
+    rgba(255, 244, 218, 0.12) 38%,
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+}
+
+.lrk-tilt-on article[data-lrk-slug].is-tilting::after,
+.lrk-tilt-on a.media-frame[href*="/products/"].is-tilting::before,
+.lrk-tilt-on [data-lrk-stage].is-tilting::after {
+  opacity: 0.9;
+}
+
+.lrk-tilt-on a.media-frame[href*="/products/"] {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s ease;
+}
+
+.lrk-tilt-on a.media-frame[href*="/products/"].is-tilting {
+  transform: perspective(1100px) rotateX(var(--lrk-rx, 0deg)) rotateY(var(--lrk-ry, 0deg)) scale(1.025);
+  box-shadow: 0 36px 70px -26px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(217, 189, 121, 0.6);
+  z-index: 5;
+}
+
+.lrk-tilt-on [data-lrk-stage] {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s ease;
+}
+
+.lrk-tilt-on [data-lrk-stage].is-tilting {
+  transform: perspective(1200px) rotateX(var(--lrk-rx, 0deg)) rotateY(var(--lrk-ry, 0deg)) scale(1.012);
+  box-shadow: 0 40px 76px -36px rgba(7, 31, 25, 0.52),
+    0 18px 30px -22px rgba(176, 140, 74, 0.38);
+}
+
+/* 3. Product page: 3D view trigger ---------------------------------------- */
+.lrk-3d-open {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.66rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 189, 121, 0.55);
+  background: rgba(7, 46, 36, 0.9);
+  color: #f3e3bc;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 16px 30px -14px rgba(7, 31, 25, 0.65);
+  transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease,
+    box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.lrk-3d-open:hover {
+  background: #0b4a3a;
+  border-color: #d9bd79;
+  color: #fffbef;
+  transform: translateY(-2px);
+  box-shadow: 0 20px 34px -14px rgba(7, 31, 25, 0.75);
+}
+
+.lrk-3d-open:focus-visible {
+  outline: 2px solid #d9bd79;
+  outline-offset: 3px;
+}
+
+.lrk-3d-open svg {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lrk-3d-open:hover svg {
+  transform: rotate(-12deg) scale(1.1);
+}
+
+/* 4. 3D viewer modal ------------------------------------------------------- */
+body.lrk-modal-open {
+  overflow: hidden;
+}
+
+.lrk-3d-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.75rem, 2.5vw, 2rem);
+}
+
+.lrk-3d-modal[hidden] {
+  display: none !important;
+}
+
+.lrk-3d-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(8, 44, 34, 0.86), rgba(3, 20, 15, 0.94));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: lrk3dFade 0.3s ease both;
+}
+
+.lrk-3d-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 62rem);
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: clamp(1rem, 2.2vw, 1.75rem);
+  border-radius: 2rem;
+  border: 1px solid rgba(217, 189, 121, 0.38);
+  background: linear-gradient(160deg, #0e3c30 0%, #092b22 55%, #061f18 100%);
+  color: #f5f0e3;
+  box-shadow: 0 50px 120px -40px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  animation: lrk3dPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  outline: none;
+}
+
+.lrk-3d-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lrk-3d-dialog .eyebrow-plain {
+  color: #d9bd79;
+}
+
+.lrk-3d-title {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.2rem, 2.4vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #fffdf6;
+}
+
+.lrk-3d-sub {
+  margin: 0.45rem 0 0;
+  max-width: 44rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: rgba(245, 240, 227, 0.64);
+}
+
+.lrk-3d-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 189, 121, 0.4);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5ebd2;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.3s ease;
+}
+
+.lrk-3d-close:hover {
+  background: #d9bd79;
+  color: #0b2a21;
+  transform: rotate(90deg);
+}
+
+.lrk-3d-close:focus-visible {
+  outline: 2px solid #d9bd79;
+  outline-offset: 2px;
+}
+
+.lrk-3d-scene {
+  position: relative;
+  margin-top: 1rem;
+  height: clamp(17rem, 52vh, 33rem);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1300px;
+  container-type: size;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: radial-gradient(75% 78% at 50% 42%, rgba(217, 189, 121, 0.22) 0%, rgba(14, 74, 58, 0.42) 44%, rgba(4, 24, 18, 0.35) 100%);
+}
+
+.lrk-3d-scene::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: repeating-radial-gradient(
+    circle at 50% 47%,
+    transparent 0 47px,
+    rgba(217, 189, 121, 0.13) 47px 48px
+  );
+}
+
+.lrk-3d-scene:focus-visible {
+  outline: 2px solid #d9bd79;
+  outline-offset: 3px;
+}
+
+.lrk-3d-scene.is-dragging {
+  cursor: grabbing;
+}
+
+.lrk-3d-floor {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: min(66%, 28rem);
+  height: 3rem;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+  filter: blur(8px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.lrk-3d-card {
+  position: relative;
+  width: min(72%, 25rem);
+  /* Fit the turntable card inside the scene in both directions. */
+  width: min(86cqh, 82cqw, 26rem);
+  aspect-ratio: 1 / 1;
+  flex: none;
+  border-radius: 1.6rem;
+  overflow: hidden;
+  background: #f7efdd;
+  transform: perspective(1300px) rotateX(var(--lrk-vx, 0deg)) rotateY(var(--lrk-vy, 0deg)) scale(var(--lrk-vzoom, 1));
+  transition: transform 0.2s ease-out;
+  box-shadow: 0 36px 64px -24px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(217, 189, 121, 0.5), 0 0 0 9px rgba(217, 189, 121, 0.09);
+  will-change: transform;
+}
+
+.lrk-3d-scene.is-dragging .lrk-3d-card,
+.lrk-3d-scene.is-spinning .lrk-3d-card {
+  transition: none;
+}
+
+.lrk-3d-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.lrk-3d-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0.36) 45%,
+    rgba(255, 246, 224, 0.14) 54%,
+    rgba(255, 255, 255, 0) 68%
+  );
+  transform: translateX(var(--lrk-vglare, 0%));
+  opacity: var(--lrk-vglare-o, 0.3);
+  mix-blend-mode: screen;
+}
+
+.lrk-3d-controls {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.lrk-3d-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.lrk-3d-ctrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.6rem;
+  min-width: 2.6rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 189, 121, 0.36);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f1e4c3;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.lrk-3d-ctrl:hover {
+  background: rgba(217, 189, 121, 0.16);
+  border-color: rgba(217, 189, 121, 0.75);
+  transform: translateY(-1px);
+}
+
+.lrk-3d-ctrl:focus-visible {
+  outline: 2px solid #d9bd79;
+  outline-offset: 2px;
+}
+
+.lrk-3d-ctrl[aria-pressed="true"] {
+  background: #d9bd79;
+  border-color: #d9bd79;
+  color: #0b2a21;
+}
+
+.lrk-3d-hint {
+  margin: 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  color: rgba(245, 240, 227, 0.58);
+}
+
+@keyframes lrk3dFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lrk3dPop {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 5. Small screens --------------------------------------------------------- */
+@media (max-width: 640px) {
+  .lrk-3d-dialog {
+    border-radius: 1.5rem;
+  }
+
+  .lrk-3d-scene {
+    height: clamp(15rem, 46vh, 24rem);
+    border-radius: 1.15rem;
+  }
+
+  .lrk-3d-card {
+    width: min(70%, 19rem);
+    width: min(86cqh, 84cqw, 20rem);
+    border-radius: 1.2rem;
+  }
+
+  .lrk-3d-hint {
+    width: 100%;
+  }
+
+  .lrk-3d-open {
+    right: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.64rem;
+  }
+}
+
+/* 6. Reduced motion -------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .lrk-tilt-on article[data-lrk-slug],
+  .lrk-tilt-on a.media-frame[href*="/products/"],
+  .lrk-tilt-on [data-lrk-stage],
+  .lrk-3d-card,
+  .lrk-3d-dialog,
+  .lrk-3d-backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .lrk-tilt-on article[data-lrk-slug]::after,
+  .lrk-tilt-on a.media-frame[href*="/products/"]::before,
+  .lrk-tilt-on [data-lrk-stage]::after,
+  .lrk-3d-glare {
+    display: none;
+  }
+}

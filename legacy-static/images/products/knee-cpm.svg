@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <defs>
+    <linearGradient id="prodGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F6F1E7;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="500" height="500" fill="url(#prodGrad4)" />
+  <rect x="50" y="50" width="400" height="400" rx="20" fill="#FFFFFF" stroke="#063D2D" stroke-width="1" />
+  <!-- Knee CPM -->
+  <rect x="150" y="250" width="200" height="120" rx="10" fill="#F6F1E7" stroke="#063D2D" stroke-width="2" />
+  <rect x="170" y="270" width="160" height="80" rx="5" fill="#FFFFFF" stroke="#063D2D" stroke-width="1" />
+  <line x1="200" y1="250" x2="200" y2="180" stroke="#063D2D" stroke-width="3" />
+  <line x1="300" y1="250" x2="300" y2="180" stroke="#063D2D" stroke-width="3" />
+  <rect x="185" y="180" width="30" height="10" rx="3" fill="#D4AF37" />
+  <rect x="290" y="180" width="30" height="10" rx="3" fill="#D4AF37" />
+  <circle cx="250" cy="170" r="8" fill="#D4AF37" />
+  <text x="250" y="140" font-family="Inter, sans-serif" font-size="14" fill="#063D2D" text-anchor="middle" font-weight="bold">Knee CPM Machine</text>
+  <text x="250" y="390" font-family="Inter, sans-serif" font-size="16" fill="#063D2D" text-anchor="middle" font-weight="bold">₹35,000</text>
+</svg>

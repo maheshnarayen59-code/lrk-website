@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 630" role="img" aria-labelledby="title desc">
+  <title id="title">Product image to be added</title>
+  <desc id="desc">Neutral catalogue placeholder for a category whose product photography is pending.</desc>
+  <rect width="840" height="630" fill="#E8EEE7"/>
+  <g fill="none" stroke="#0B4A3A" stroke-opacity="0.16" stroke-width="1.5">
+    <circle cx="420" cy="285" r="150"/>
+    <circle cx="420" cy="285" r="108"/>
+    <path d="M420 135v300M270 285h300"/>
+  </g>
+  <g transform="translate(420 285)" fill="none" stroke="#0B4A3A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-88" y="-86" width="176" height="172" rx="22" stroke-opacity="0.35"/>
+    <path d="M-52 -10l104 -34M-30 32l72 -70"/>
+    <circle cx="-46" cy="-34" r="12"/>
+    <circle cx="46" cy="38" r="12"/>
+  </g>
+  <text x="420" y="505" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#0B4A3A" fill-opacity="0.72">Product image to be added</text>
+  <text x="420" y="542" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" fill="#68756F">Catalogue range available on enquiry</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="400" viewBox="0 0 700 400">
+  <defs>
+    <linearGradient id="storeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F6F1E7;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="700" height="400" fill="url(#storeGrad)" />
+  <!-- Storefront -->
+  <rect x="150" y="100" width="400" height="200" rx="10" fill="#FFFFFF" stroke="#063D2D" stroke-width="2" />
+  <rect x="200" y="100" width="300" height="60" rx="0" fill="#063D2D" />
+  <rect x="220" y="115" width="60" height="30" fill="#F6F1E7" />
+  <rect x="300" y="115" width="60" height="30" fill="#F6F1E7" />
+  <rect x="380" y="115" width="60" height="30" fill="#F6F1E7" />
+  <rect x="280" y="180" width="140" height="20" rx="10" fill="#D4AF37" />
+  <text x="350" y="195" font-family="Inter, sans-serif" font-size="12" fill="#021C16" text-anchor="middle">LRK SHOWROOM</text>
+  <!-- Door -->
+  <rect x="320" y="200" width="60" height="100" rx="5" fill="#F6F1E7" stroke="#063D2D" stroke-width="2" />
+  <circle cx="370" cy="250" r="3" fill="#D4AF37" />
+  <!-- Sign -->
+  <rect x="270" y="40" width="160" height="40" rx="8" fill="#063D2D" />
+  <text x="350" y="68" font-family="Cormorant Garamond, serif" font-size="24" font-weight="bold" fill="#D4AF37" text-anchor="middle">LRK</text>
+  <!-- Window display -->
+  <rect x="220" y="220" width="80" height="60" rx="5" fill="#E8C96A" opacity="0.3" />
+  <rect x="400" y="220" width="80" height="60" rx="5" fill="#E8C96A" opacity="0.3" />
+</svg>

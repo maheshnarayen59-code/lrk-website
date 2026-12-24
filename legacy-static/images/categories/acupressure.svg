@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="500" viewBox="0 0 600 500">
+  <defs>
+    <linearGradient id="catGradA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#063D2D;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#021C16;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="catGradB" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F6F1E7;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="500" fill="url(#catGradB)" />
+  <rect x="50" y="40" width="500" height="420" rx="20" fill="url(#catGradA)" />
+  <!-- Acupressure mat -->
+  <rect x="150" y="300" width="300" height="80" rx="6" fill="#E8C96A" stroke="#D4AF37" stroke-width="2" />
+  <path d="M155,305 L165,315 L175,305 L185,315 L195,305 L205,315 L215,305 L225,315 L235,305 L245,315 L255,305 L265,315 L275,305 L285,315 L295,305 L305,315 L315,305 L325,315 L335,305 L345,315 L355,305 L365,315 L375,305 L385,315 L395,305 L405,315 L415,305 L425,315" stroke="#063D2D" stroke-width="2" fill="none" />
+  <circle cx="200" cy="400" r="20" fill="#FFFFFF" stroke="#D4AF37" stroke-width="2" />
+  <circle cx="400" cy="400" r="20" fill="#FFFFFF" stroke="#D4AF37" stroke-width="2" />
+  <text x="300" y="100" font-family="Cormorant Garamond, serif" font-size="28" font-weight="bold" fill="#FFFFFF" text-anchor="middle">ACUPRESSURE</text>
+  <text x="300" y="135" font-family="Inter, sans-serif" font-size="14" fill="#E8C96A" text-anchor="middle">Wellness Products</text>
+</svg>

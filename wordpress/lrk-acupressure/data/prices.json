@@ -1,0 +1,253 @@
+{
+ "samplePricing": true,
+ "prices": {
+  "acupressure-mat-i-super-copper": {
+   "mrp": 3499,
+   "price": 2499
+  },
+  "acupressure-mat-iii-general": {
+   "mrp": 2999,
+   "price": 1999
+  },
+  "acupressure-mat-vii-wooden": {
+   "mrp": 4999,
+   "price": 3499
+  },
+  "k-star-acu-magnetic-mat": {
+   "mrp": 3999,
+   "price": 2799
+  },
+  "acupressure-slipper-unisex": {
+   "mrp": 999,
+   "price": 649
+  },
+  "acupressure-slipper-uni": {
+   "mrp": 1099,
+   "price": 749
+  },
+  "acupressure-slipper-k-star": {
+   "mrp": 1199,
+   "price": 799
+  },
+  "acu-pakua-spring-slipper": {
+   "mrp": 1299,
+   "price": 899
+  },
+  "acupressure-khadau-wooden": {
+   "mrp": 1499,
+   "price": 999
+  },
+  "acs-twister-body-disc": {
+   "mrp": 1499,
+   "price": 999
+  },
+  "acs-twister-slim-soft": {
+   "mrp": 1299,
+   "price": 849
+  },
+  "acs-sujok-ring-wrist-vega": {
+   "mrp": 499,
+   "price": 299
+  },
+  "acs-sujok-ring-general-small": {
+   "mrp": 599,
+   "price": 349
+  },
+  "acs-sujok-ring-colour-medium": {
+   "mrp": 699,
+   "price": 449
+  },
+  "acs-sujok-ring-ball-7-colour": {
+   "mrp": 1199,
+   "price": 799
+  },
+  "acs-sujok-paper-tape": {
+   "mrp": 399,
+   "price": 249
+  },
+  "acu-magnetic-bed-sheet": {
+   "mrp": 4999,
+   "price": 3499
+  },
+  "acu-magnetic-bed-sheet-deluxe": {
+   "mrp": 6999,
+   "price": 4799
+  },
+  "magnetic-back-belly-belt-551": {
+   "mrp": 1999,
+   "price": 1299
+  },
+  "magnetic-back-belly-belt-561": {
+   "mrp": 1899,
+   "price": 1199
+  },
+  "magnetic-shoulder-belt": {
+   "mrp": 1799,
+   "price": 1199
+  },
+  "high-power-magnet-u-shape": {
+   "mrp": 899,
+   "price": 549
+  },
+  "magnetic-water-stand": {
+   "mrp": 1499,
+   "price": 999
+  },
+  "acupuncture-needles-tube-pack": {
+   "mrp": 599,
+   "price": 399
+  },
+  "sujok-needles-hand-acupuncture": {
+   "mrp": 1499,
+   "price": 999
+  },
+  "ear-seed-vaccaria-plaster": {
+   "mrp": 399,
+   "price": 249
+  },
+  "acupressure-stimulator-2-channel-tens": {
+   "mrp": 4999,
+   "price": 3299
+  },
+  "acs-tens-10-channel-stimulator": {
+   "mrp": 9999,
+   "price": 6999
+  },
+  "acs-tens-8-channel-stimulator": {
+   "mrp": 8499,
+   "price": 5999
+  },
+  "acs-acupressure-stimulator-deluxe-979": {
+   "mrp": 6999,
+   "price": 4799
+  },
+  "acs-sujok-electro-probe": {
+   "mrp": 1499,
+   "price": 999
+  },
+  "spine-traction-machine": {
+   "mrp": 18999,
+   "price": 13499
+  },
+  "acs-walker-chi-exerciser": {
+   "mrp": 2999,
+   "price": 1999
+  },
+  "acs-muscle-stimulator": {
+   "mrp": 6499,
+   "price": 4499
+  },
+  "vacuum-cupping-set-6-loose": {
+   "mrp": 1299,
+   "price": 799
+  },
+  "vacuum-cupping-set-12-rotary": {
+   "mrp": 2499,
+   "price": 1599
+  },
+  "vacuum-cupping-set-24-economy": {
+   "mrp": 2999,
+   "price": 1899
+  },
+  "vacuum-cupping-set-24-guasha-oil": {
+   "mrp": 3499,
+   "price": 2299
+  },
+  "cupping-digital-meridian-machine": {
+   "mrp": 8999,
+   "price": 6299
+  },
+  "acs-multiplex-massager-pyramidal": {
+   "mrp": 1299,
+   "price": 799
+  },
+  "acs-multiplex-massager-soft-pointed": {
+   "mrp": 1399,
+   "price": 899
+  },
+  "acs-body-relief-massager": {
+   "mrp": 2499,
+   "price": 1599
+  },
+  "cordless-neck-shoulder-massager": {
+   "mrp": 3499,
+   "price": 2299
+  },
+  "percussion-massage-gun": {
+   "mrp": 6999,
+   "price": 4799
+  },
+  "acs-nose-cleaner-neti-pot": {
+   "mrp": 599,
+   "price": 349
+  },
+  "acs-portable-steam-sauna": {
+   "mrp": 3499,
+   "price": 2399
+  },
+  "acs-yoga-rope-exerciser": {
+   "mrp": 799,
+   "price": 499
+  },
+  "acs-hand-grip-deluxe": {
+   "mrp": 499,
+   "price": 299
+  },
+  "acs-pyramid-set-white-8": {
+   "mrp": 1299,
+   "price": 799
+  },
+  "acs-labham-swastik": {
+   "mrp": 1199,
+   "price": 749
+  },
+  "acs-pyramid-navgrah-set": {
+   "mrp": 1999,
+   "price": 1299
+  },
+  "acs-bagua-outside": {
+   "mrp": 899,
+   "price": 549
+  },
+  "acs-shubham-om": {
+   "mrp": 999,
+   "price": 649
+  },
+  "cupping-scrapping-oil-board": {
+   "mrp": 1099,
+   "price": 699
+  },
+  "human-body-acupuncture-model": {
+   "mrp": 4999,
+   "price": 3499
+  },
+  "ear-acupuncture-model": {
+   "mrp": 1999,
+   "price": 1299
+  },
+  "sujok-byol-meridian-chart": {
+   "mrp": 899,
+   "price": 549
+  },
+  "reflexology-chart-foot-hand": {
+   "mrp": 599,
+   "price": 399
+  },
+  "acupuncture-points-chart-meridians": {
+   "mrp": 1499,
+   "price": 999
+  },
+  "sujok-therapy-book": {
+   "mrp": 399,
+   "price": 249
+  },
+  "magnetic-therapy-instruments-book": {
+   "mrp": 799,
+   "price": 499
+  },
+  "acs-instruments-book": {
+   "mrp": 599,
+   "price": 399
+  }
+ }
+}
