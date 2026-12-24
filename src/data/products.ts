@@ -62,13 +62,38 @@ export const heroProductSlugs = [
   "vacuum-cupping-set-6-loose",
 ] as const;
 
-export const heroTileCaptions: Record<string, string> = {
-  "acupressure-mat-i-super-copper": "Acupressure mat",
-  "acupressure-slipper-unisex": "Acupressure slippers",
-  "acs-sujok-ring-ball-7-colour": "Sujok ring ball",
-  "magnetic-back-belly-belt-551": "Magnetic belt",
-  "acs-tens-10-channel-stimulator": "TENS stimulator",
-  "vacuum-cupping-set-6-loose": "Cupping set",
+/** Short labels for the hero tiles, each tied to the product name it was written for. */
+const heroShortCaptions: Record<string, { name: string; caption: string }> = {
+  "acupressure-mat-i-super-copper": {
+    name: "Acupressure Mat I – Super with Copper",
+    caption: "Acupressure mat",
+  },
+  "acupressure-slipper-unisex": {
+    name: "Acupressure Slipper – Unisex",
+    caption: "Acupressure slippers",
+  },
+  "acs-sujok-ring-ball-7-colour": {
+    name: "LRK Sujok Ring Ball – 7 Colour",
+    caption: "Sujok ring ball",
+  },
+  "magnetic-back-belly-belt-551": {
+    name: "LRK Magnetic Back & Belly Belt – 12 Magnet",
+    caption: "Magnetic belt",
+  },
+  "acs-tens-10-channel-stimulator": {
+    name: "LRK TENS 10 Channel Stimulator",
+    caption: "TENS stimulator",
+  },
+  "vacuum-cupping-set-6-loose": {
+    name: "Vacuum Cupping Set of 6 – Loose",
+    caption: "Cupping set",
+  },
 };
+
+/** A renamed or replaced product is labelled with its current name. */
+export function heroTileCaption(product: Pick<Product, "slug" | "name">): string {
+  const short = heroShortCaptions[product.slug];
+  return short?.name === product.name ? short.caption : product.name;
+}
 
 export const productCount = products.length;

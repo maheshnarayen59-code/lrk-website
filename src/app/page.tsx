@@ -23,7 +23,7 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { LotusMark, WhatsAppIcon } from "@/components/icons";
 import { categories } from "@/data/categories";
 import { homeFaqs } from "@/data/faqs";
-import { heroProductSlugs, heroTileCaptions } from "@/data/products";
+import { heroProductSlugs, heroTileCaption } from "@/data/products";
 import { site } from "@/data/site";
 import { countProductsByCategory } from "@/lib/catalogue";
 import { buildMetadata } from "@/lib/seo";
@@ -138,7 +138,7 @@ export default async function HomePage() {
     .map((product) => ({
       slug: product.slug,
       product,
-      caption: heroTileCaptions[product.slug] ?? product.name,
+      caption: heroTileCaption(product),
     }));
 
   return (
