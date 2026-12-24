@@ -3,7 +3,7 @@ export function cn(...values: Array<string | false | null | undefined>): string 
 }
 
 export function absoluteUrl(path = "/"): string {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://lrkacupressurehealthcare.in").replace(
+  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.acupressurelrkhealthcare.in").replace(
     /\/+$/,
     "",
   );

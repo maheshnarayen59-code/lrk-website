@@ -152,7 +152,7 @@ describe("robots.txt and sitemap.xml", () => {
   it("allows crawling, blocks the private admin editor and points to the sitemap", () => {
     const data = robots();
     expect(data.sitemap).toBe(`${site.url}/sitemap.xml`);
-    expect(data.rules).toEqual([{ userAgent: "*", allow: "/", disallow: ["/admin/"] }]);
+    expect(data.rules).toEqual([{ userAgent: "*", allow: "/", disallow: ["/priceupdate/"] }]);
   });
 
   it("includes every indexable route and excludes pending policies", () => {

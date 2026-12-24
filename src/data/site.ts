@@ -6,13 +6,13 @@
  */
 
 export const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://lrkacupressurehealthcare.in"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.acupressurelrkhealthcare.in"
 ).replace(/\/+$/, "");
 
 export const site = {
   name: "LRK Acupressure Healthcare Systems",
   shortName: "LRK",
-  domain: "lrkacupressurehealthcare.in",
+  domain: "acupressurelrkhealthcare.in",
   url: siteUrl,
   tagline: "Acupressure, therapy & wellness products in Hyderabad",
   description:

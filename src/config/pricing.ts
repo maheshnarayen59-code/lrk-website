@@ -3,7 +3,7 @@ import pricingFile from "../../content/pricing.json";
 /**
  * Pricing presentation flag — stored in `content/pricing.json` as
  * `samplePricing` so it can be switched from the browser price editor at
- * `/admin/` (or by editing the JSON directly in the repository).
+ * `/priceupdate/` (or by editing the JSON directly in the repository).
  *
  * `true` (current state): the figures in `content/pricing.json` are PLACEHOLDER
  * sample prices used to preview the MRP / giving-price / discount layout. While

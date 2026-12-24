@@ -2,12 +2,12 @@
 
 Catalogue-first website for **LRK Acupressure Healthcare Systems**, a wholesaler, distributor and retailer of acupressure, Sujok, magnetic therapy, acupuncture, electrotherapy, physiotherapy, cupping, massage and wellness products at Ramkoti X Road, King Koti, Hyderabad.
 
-Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript** and **Tailwind CSS v4**, and exported as a **fully static site** (`out/`) that can be hosted on any static host or CDN. No server runtime is required.
+Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript** and **Tailwind CSS v4**, with statically generated pages. The only server code is the price editor sign-in and save routes.
 
 > **Repository contents (December 2026):** this repository holds both the earlier Next.js reference site (root: `src/`, `public/`, `content/`, `scripts/`) and the **WordPress delivery** of the website in `wordpress/` — the `lrk-acupressure/` theme source, the upload-ready `lrk-acupressure.zip` and the install/editing guide `wordpress/README.md`. The Next.js app is kept as the design/content reference; the WordPress theme is what runs on the live Hostinger site (`https://acupressurelrkhealthcare.in/`).
 
 > **Current launch status — catalogue with sample pricing preview and enquiry launch only.**
-> Every product currently displays an **Actual MRP**, an **LRK giving price** and — where the giving price is below MRP — the **discount % and amount saved**. **The figures currently in `content/pricing.json` are placeholder "sample prices"** supplied so the price layout can be previewed; replace them with the owner's approved MRP and giving prices and set `samplePricing` to `false` before launch (see [Prices](#prices--contentpricingjson) and [Owner price editor](#owner-price-editor-admin)). While `samplePricing` is `true` the site shows a "Preview pricing" bar and "Sample price" markers, and keeps sample prices out of search metadata and Product JSON-LD offers. After deployment the owner can update prices from the browser at `/admin/`; publishing there commits the price file to the repository and the host rebuilds the site. Online checkout and payments are intentionally not implemented. Forms validate the visitor's details and either POST to a configured endpoint or prepare a pre-filled WhatsApp message that the visitor reviews and sends themselves. No cart, no checkout, no payment collection and no Cash on Delivery are offered anywhere on the site.
+> Every product currently displays an **Actual MRP**, an **LRK giving price** and — where the giving price is below MRP — the **discount % and amount saved**. **The figures currently in `content/pricing.json` are placeholder "sample prices"** supplied so the price layout can be previewed; replace them with the owner's approved MRP and giving prices and set `samplePricing` to `false` before launch (see [Prices](#prices--contentpricingjson) and [Owner price editor](#owner-price-editor-priceupdate)). While `samplePricing` is `true` the site shows a "Preview pricing" bar and "Sample price" markers, and keeps sample prices out of search metadata and Product JSON-LD offers. After deployment the owner can update prices from the browser at `/priceupdate/`; publishing there commits the price file to the repository and the host rebuilds the site. Online checkout and payments are intentionally not implemented. Forms validate the visitor's details and either POST to a configured endpoint or prepare a pre-filled WhatsApp message that the visitor reviews and sends themselves. No cart, no checkout, no payment collection and no Cash on Delivery are offered anywhere on the site.
 
 ---
 
@@ -51,8 +51,8 @@ Every page is pre-rendered to static HTML with its own title, description, canon
 | `/contact/` | Contact details (WhatsApp, both phones, email, Instagram, store address and hours), online-order notice, Hyderabad delivery-zone checker, contact enquiry form (supports `?subject=&message=` pre-fill), click-and-collect/store-visit guidance. |
 | `/privacy-policy/`, `/terms-and-conditions/`, `/shipping-policy/`, `/returns-refunds/`, `/disclaimer/` | Policy pages held as **pending owner approval**. Each displays "Policy information will be updated before online checkout.", is marked `noindex, follow`, and is excluded from `sitemap.xml`. |
 | `/404` + `404.html` | Custom "not found" page (`noindex`). |
-| `/admin/` | **Private owner price editor** (`noindex, nofollow`, blocked in `robots.txt`, not linked in the site menu or sitemap). Loads `content/pricing.json` from the owner's GitHub repository, validates every row, and publishes changes as a Git commit so the host rebuilds. See [Owner price editor](#owner-price-editor-admin). |
-| `/sitemap.xml`, `/robots.txt` | Generated at build time. Sitemap contains the 83 indexable URLs (6 main pages + 15 categories + 62 products); `/admin/` is excluded and disallowed. |
+| `/priceupdate/` | **Private owner price editor** (`noindex, nofollow`, blocked in `robots.txt`, not linked in the site menu or sitemap). Loads `content/pricing.json` from the owner's GitHub repository, validates every row, and publishes changes as a Git commit so the host rebuilds. See [Owner price editor](#owner-price-editor-priceupdate). |
+| `/sitemap.xml`, `/robots.txt` | Generated at build time. Sitemap contains the 83 indexable URLs (6 main pages + 15 categories + 62 products); `/priceupdate/` is excluded and disallowed. |
 
 ### Visitor flows worth knowing
 
@@ -61,7 +61,7 @@ Every page is pre-rendered to static HTML with its own title, description, canon
 - **Enquiry forms** (`EnquiryForm`, `WholesaleForm`) — client-side validation, a honeypot field and a minimum fill-time spam guard (> 1.8 s). Without a backend they show an explicit hand-off panel: *"Your message is ready — it has not been sent yet."* with the prepared message, an "Open WhatsApp with this message" link, copy-to-clipboard, an email fallback and "Edit my details". Nothing is ever reported as sent unless a configured endpoint returns a successful response.
 - **Hyderabad delivery-zone checker** (contact page) — calls `checkDeliveryZone`, which **fails closed**. Online ordering is disabled (`onlineOrderingEnabled: false`) and no PIN codes are approved (`approvedPincodes: []`), so even `500001` returns the honest "online orders within Hyderabad city only … automated PIN verification is not live yet" message with a WhatsApp confirmation link. Malformed PIN codes are rejected.
 - **Pricing display** — product cards, search results, category cards ("From ₹…", lowest giving price in the range), product price panels and homepage/featured cards all read from `content/pricing.json` via `src/data/prices.ts`. Each product shows the **LRK giving price** as the main figure, the **Actual MRP** struck through, the rounded **discount %** and the **amount saved** (Indian digit grouping, e.g. `₹13,499`). A missing, invalid or above-MRP price falls back to "Price on Request"; a giving price equal to MRP shows no discount badge. Prices are never editable in product records.
-- **Sample-pricing safeguards** (`samplePricing` in `content/pricing.json`, currently `true`) — every figure in the price file is a placeholder. While the flag is `true`: a gold "Preview pricing" bar is rendered under the header on every page, every product card, product price panel and search result carries a "Sample price"/"sample" marker, sample-aware explanatory copy replaces any claim of final prices, and `generateMetadata` plus `productJsonLd` omit prices and offers so placeholder figures cannot reach search results or structured data. Setting `samplePricing` to `false` (at `/admin/` or in the file) after replacing the figures removes the bar and markers and lets final prices flow into metadata and JSON-LD `Offer`s automatically on the next build.
+- **Sample-pricing safeguards** (`samplePricing` in `content/pricing.json`, currently `true`) — every figure in the price file is a placeholder. While the flag is `true`: a gold "Preview pricing" bar is rendered under the header on every page, every product card, product price panel and search result carries a "Sample price"/"sample" marker, sample-aware explanatory copy replaces any claim of final prices, and `generateMetadata` plus `productJsonLd` omit prices and offers so placeholder figures cannot reach search results or structured data. Setting `samplePricing` to `false` (at `/priceupdate/` or in the file) after replacing the figures removes the bar and markers and lets final prices flow into metadata and JSON-LD `Offer`s automatically on the next build.
 - **No fabricated commerce** — no stock quantities, ratings, reviews, certifications, treatment claims, "years of experience", manufacturer claims, cart, checkout or COD. Product records cannot hold price, stock, rating or review fields (enforced by tests); pricing lives separately in `content/pricing.json` and is explicitly marked as sample until the owner supplies real figures.
 
 ---
@@ -101,7 +101,7 @@ src/
     policies.ts                5 pending policies + pending notice text
   lib/
     admin-pricing.ts           Price-file parsing, validation, serialisation and commit messages
-    github-contents.ts         Minimal GitHub Contents API client for /admin/
+    github-contents.ts         Minimal GitHub Contents API client for /priceupdate/
     catalogue.ts               Pure search / filter / sort / grouping logic
     pricing.ts                 INR formatting, price validation, MRP/price/discount breakdown
     validation.ts              Field validation, spam heuristics, message builders
@@ -126,7 +126,7 @@ Design tokens live in `src/app/globals.css` (`@theme`): Deep Emerald/Forest gree
 
 ## Editing content
 
-Most content is typed data in `src/data/`; product prices live in `content/pricing.json` so the owner can edit them from the browser at `/admin/` after deployment.
+Most content is typed data in `src/data/`; product prices live in `content/pricing.json` so the owner can edit them from the browser at `/priceupdate/` after deployment.
 
 ### Products — `src/data/products.ts`
 
@@ -164,12 +164,12 @@ To add a product: add its record, add a matching entry in `content/pricing.json`
 
 - `mrp` — **Actual MRP** in whole rupees (plain number, no currency symbol or commas).
 - `price` — **LRK giving price** in whole rupees. Keep `price < mrp` to show the discount (`mrp - price` is shown as "You save …", with the rounded `% off`); set `price` equal to `mrp` to show the product without a discount. A missing, non-positive, non-finite or above-MRP price falls back to "Price on Request".
-- Every catalogue product needs an entry; extra keys that do not match a product are reported as errors by the tests and by `/admin/`.
+- Every catalogue product needs an entry; extra keys that do not match a product are reported as errors by the tests and by `/priceupdate/`.
 - Formatting/validation helpers live in `src/lib/pricing.ts` (`formatINR`, `isValidPrice`, `getPriceBreakdown`); `getProductPrice(slug)` in `src/data/prices.ts` is the only accessor used by pages.
 
 **Two ways to edit prices:**
 
-1. **In the browser after deployment (recommended for the owner)** — open `/admin/`, connect to the GitHub repository once, edit MRP / giving price / preview mode, then **Publish to website**. See [Owner price editor](#owner-price-editor-admin).
+1. **In the browser after deployment (recommended for the owner)** — open `/priceupdate/`, connect to the GitHub repository once, edit MRP / giving price / preview mode, then **Publish to website**. See [Owner price editor](#owner-price-editor-priceupdate).
 2. **In the repository** — edit `content/pricing.json` directly on GitHub or locally, then rebuild/redeploy.
 
 **Current sample data.** All 62 entries are placeholders created to build and preview the layout (every sample entry is discounted). `"samplePricing": true` keeps them clearly marked as samples and out of metadata/JSON-LD; do not treat these figures as real LRK prices.
@@ -177,59 +177,28 @@ To add a product: add its record, add a matching entry in `content/pricing.json`
 **To publish final prices:**
 
 1. Replace every `{ mrp, price }` in `content/pricing.json` with the owner-approved actual MRP and giving price (all 62 products need an entry).
-2. Set `"samplePricing": false` in the same file (or switch preview mode off at `/admin/`).
-3. Run `npm test` (validates coverage and `price <= mrp`) and `npm run build` — or simply publish at `/admin/` and let the host rebuild.
+2. Set `"samplePricing": false` in the same file (or switch preview mode off at `/priceupdate/`).
+3. Run `npm test` (validates coverage and `price <= mrp`) and `npm run build` — or simply publish at `/priceupdate/` and let the host rebuild.
 4. Check a product page and `/catalogue/`: the preview bar and "Sample price" markers are gone, and the product page source now contains the price in `<meta name="description">` and in the Product JSON-LD as an INR `Offer` (URL, price, `priceCurrency: "INR"`, seller organization — no availability, brand or fake rating).
 
 While `samplePricing` is `true`, `npm test` requires every entry to be discounted (`price < mrp`) so the whole discount layout stays previewed; once it is `false`, entries may be discounted or at MRP.
 
-### Owner price editor (`/admin/`)
+### Owner price editor (`/priceupdate/`)
 
-`/admin/` is a private, static page for the owner to maintain prices without editing code. It talks directly to the GitHub Contents API from the browser and commits **only** `content/pricing.json`. The host then rebuilds the site from that commit.
+The owner signs in at `/priceupdate/` with an email and password, edits MRP / giving price / preview mode and presses **Publish to website**. A server route commits `content/pricing.json` to GitHub and the host rebuilds the site (about 1–3 minutes).
 
-**What it can change**
+Set these in the hosting project's environment variables (Vercel → Settings → Environment Variables), then redeploy. Never commit real values.
 
-- **Actual MRP** and **LRK giving price** for every product, with an instant discount % / amount-saved preview.
-- **Preview mode** (`samplePricing`): on = prices are marked as samples and kept out of metadata/JSON-LD; off = prices are treated as final and published to metadata and Product offers.
-- Search/filter by product, code, type or category; "changed only" view; per-row reset; discard-all; conflict-safe publishing (if the file changed on GitHub after loading, the editor asks you to reload instead of overwriting).
+| Variable | Value |
+| --- | --- |
+| `ADMIN_EMAIL` | Sign-in email |
+| `ADMIN_PASSWORD` | Sign-in password (use a long, unique one) |
+| `GITHUB_TOKEN` | Fine-grained token for this repository with **Contents: Read and write** |
+| `GITHUB_REPO`, `GITHUB_BRANCH` | Optional; default `maheshnarayen59-code/lrk-website` and `main` |
 
-It does **not** edit product names, photos, descriptions, categories, policies or page text — those still live in `src/` and require a code change. It also does not create products or change slugs.
+Sign-in lasts 8 hours. The GitHub token stays on the server. Renew it before it expires.
 
-**One-time setup**
-
-1. **Put the site in a GitHub repository** and deploy it from that repository (Netlify, Cloudflare Pages, Vercel, GitHub Pages with a build action, etc.). The host must run `npm run build` on each push to the production branch, so the commit made by `/admin/` triggers a rebuild. `out/` is generated and should not be committed.
-2. **Create a fine-grained GitHub token** (GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → *Generate new token*):
-   - **Repository access:** only this website repository.
-   - **Permissions:** Repository permissions → **Contents: Read and write** (nothing else is needed).
-   - Set a sensible expiry and calendar reminder to rotate it.
-3. **Open `https://your-domain/admin/`**, enter `owner/repo`, the production branch (usually `main`) and paste the token, then choose **Load price list**.
-4. Edit prices, review the highlighted changes, and press **Publish to website**. The editor commits `content/pricing.json` with a message such as `LRK admin: 3 prices updated`; the host rebuilds and the live site updates in roughly 1–3 minutes.
-5. The repository and branch are remembered in that browser; the token is kept in **session storage only** and is cleared when the browser session ends or you press **Sign out**. Revoke the token on GitHub if a device is lost.
-
-**Security notes**
-
-- The page is `noindex, nofollow`, disallowed in `robots.txt`, absent from the sitemap and not linked anywhere in the public site. It is still a public URL — the token is what protects it, so never share the token and use a dedicated fine-grained token limited to this repository's **Contents** permission.
-- The token is sent only to `api.github.com` and never embedded in the site, the repository, analytics or any other request. All changes are ordinary Git commits, so every price edit is attributable and reversible in GitHub history.
-- Serve the site over HTTPS. If the token is exposed, revoke it immediately and create a new one.
-- There is no password or user database on the site itself. GitHub is the identity and permission layer.
-
-### Categories — `src/data/categories.ts`
-
-Add or edit categories here. A category with no listed products must use `image: "/images/categories/placeholder.svg"`, `coverProduct: null` and a non-empty `rangeOnEnquiry` list (that is how Orthopaedic & Surgical Supports and Beauty Instruments are configured). After adding products, run `npm test` to confirm the cover-product/category consistency checks pass.
-
-### Site details — `src/data/site.ts`
-
-Phones, WhatsApp numbers, email, store address (PIN `500001`), hours display (`9:00 AM – 9:30 PM`), `hours.daysConfirmed: false`, Instagram URL, directions link, navigation and policy links. Operating days are deliberately not claimed; copy says "call to confirm operating days".
-
-### Policies — `src/data/policies.ts`
-
-The five policies are pending owner approval (`approved: false`). Each policy page renders the pending notice and the page is `noindex` and omitted from the sitemap. Once the owner approves final wording, update the policy copy and set `approved: true`; the page then becomes indexable and is added to the sitemap automatically. Never publish guessed return/refund/warranty or shipping terms before approval.
-
-### FAQs — `src/data/faqs.ts`
-
-Factual FAQ entries for the home page (`homeFaqs`) and wholesale page (`wholesaleFaqs`). They drive the accordions and FAQPage JSON-LD.
-
----
+This needs a host that runs Next.js server routes (such as Vercel); the site is no longer a static-only export. Older notes below about `out/` and static hosting no longer apply.
 
 ## Configuration
 
@@ -237,20 +206,20 @@ Copy `.env.example` to `.env.local` and adjust as needed. `NEXT_PUBLIC_*` values
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `https://lrkacupressurehealthcare.in` | Canonical origin used for metadata, canonical links, Open Graph URLs, JSON-LD, sitemap and robots. |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.acupressurelrkhealthcare.in` | Canonical origin used for metadata, canonical links, Open Graph URLs, JSON-LD, sitemap and robots. |
 | `NEXT_PUBLIC_ENQUIRY_ENDPOINT` | *(empty)* | Optional HTTPS endpoint for enquiry forms. Leave empty to use the labelled WhatsApp hand-off. |
 | `LRK_GSTIN`, `LRK_GST_ASSOCIATED_NAME`, `LRK_LEGAL_NAME`, `LRK_LEGAL_STRUCTURE`, `LRK_PAYMENT_GATEWAY_ENABLED`, `LRK_COD_AVAILABLE` | private defaults in `src/config/business-internal.ts` | **Internal only.** Not read by any public page or client component and not inlined into the static output. Used by tests/private config only. |
 
 ### Pricing preview flag — `samplePricing` in `content/pricing.json`
 
-`SAMPLE_PRICING` is read at build time from the `samplePricing` field in `content/pricing.json` (it is not an environment variable). Change it at `/admin/` or in the file, then rebuild/redeploy:
+`SAMPLE_PRICING` is read at build time from the `samplePricing` field in `content/pricing.json` (it is not an environment variable). Change it at `/priceupdate/` or in the file, then rebuild/redeploy:
 
 | Value | Effect |
 | --- | --- |
 | `true` (current) | Figures in `content/pricing.json` are placeholders. A "Preview pricing" bar appears under the header on every page, product cards/search results/product price panels show a "Sample price" marker, and prices/offers are omitted from page metadata and Product JSON-LD. |
 | `false` | Final prices. The preview bar and sample markers disappear; product metadata includes `MRP …, LRK price … (…% off)` and Product JSON-LD includes an INR `Offer` with the giving price (when the price entry is valid). |
 
-Rebuild (`npm run build`) after changing the flag or any price — or publish at `/admin/` and let the host rebuild. The layout components themselves are flag-agnostic and need no edits.
+Rebuild (`npm run build`) after changing the flag or any price — or publish at `/priceupdate/` and let the host rebuild. The layout components themselves are flag-agnostic and need no edits.
 
 ### Enquiry endpoint contract (optional)
 
@@ -294,8 +263,8 @@ Latest run on this working tree:
 | `npm run typecheck` | Pass — 0 errors |
 | `npm test` | **143 tests passing** across 9 files (~2.5 s) |
 | `npm run build` | Pass — 96 static routes generated into `out/` (with `samplePricing: true`) |
-| Output audit | 584 files, ~34 MB (33.9 MB); 92 HTML files (incl. 404 variants and `/admin/`); 83 sitemap URLs; 0 GSTIN/name strings in `out/`; 0 broken internal links/images; pending policy pages are `noindex, follow` and absent from the sitemap. `/admin/` is `noindex, nofollow`, disallowed in `robots.txt`, absent from the sitemap and contains no token or private business strings. Pricing (sample mode): 62/62 product pages carry the "Sample price" marker and a visible giving price/MRP/discount; 0/62 Product JSON-LD blocks contain `offers`; no sample price appears in a `<meta name="description">`; 0 public pages still show "Price on Request" |
-| Browser verification | 17 route/viewport checks (headless Chrome mobile 390×844: home, catalogue, product, category, about, wholesale, contact, privacy policy, 404; desktop 1440×900: home, catalogue, product, about, wholesale, contact, products directory, placeholder category): zero horizontal overflow, zero broken images, zero unexpected console errors (404 page and one headless-only prefetch resource hiccup excepted). In-app preview checks: "Preview pricing" bar, product-card prices/discount/sample markers, "From ₹" category cards, product price panel, search dialog results with prices, category page pricing copy. `/admin/` loads with the connection form and shows no price data until a repository is connected |
+| Output audit | 584 files, ~34 MB (33.9 MB); 92 HTML files (incl. 404 variants and `/priceupdate/`); 83 sitemap URLs; 0 GSTIN/name strings in `out/`; 0 broken internal links/images; pending policy pages are `noindex, follow` and absent from the sitemap. `/priceupdate/` is `noindex, nofollow`, disallowed in `robots.txt`, absent from the sitemap and contains no token or private business strings. Pricing (sample mode): 62/62 product pages carry the "Sample price" marker and a visible giving price/MRP/discount; 0/62 Product JSON-LD blocks contain `offers`; no sample price appears in a `<meta name="description">`; 0 public pages still show "Price on Request" |
+| Browser verification | 17 route/viewport checks (headless Chrome mobile 390×844: home, catalogue, product, category, about, wholesale, contact, privacy policy, 404; desktop 1440×900: home, catalogue, product, about, wholesale, contact, products directory, placeholder category): zero horizontal overflow, zero broken images, zero unexpected console errors (404 page and one headless-only prefetch resource hiccup excepted). In-app preview checks: "Preview pricing" bar, product-card prices/discount/sample markers, "From ₹" category cards, product price panel, search dialog results with prices, category page pricing copy. `/priceupdate/` loads with the connection form and shows no price data until a repository is connected |
 
 Test files:
 
@@ -307,7 +276,7 @@ Test files:
 - `src/lib/pricing.test.ts` — `formatINR` (Indian digit grouping), `isValidPrice`, and `getPriceBreakdown` (discount amount/percent, no-discount case, invalid and above-MRP prices returning `null`).
 - `src/lib/admin-pricing.test.ts` — price-file parsing/serialisation round-trip, malformed-file errors, amount-input limits, per-row draft validation (missing values, decimals, above-MRP, preview-mode discount rule, MRP-only prices when preview is off), change detection, commit-message summaries.
 - `src/lib/github-contents.test.ts` — repo/branch input checks, UTF-8 base64 round-trip (₹, en/em dashes, large payloads), Contents API reads (headers, branch ref, SHA), typed auth/forbidden/rate-limit/not-found/conflict/network errors, and publish requests (encoded path, blob SHA, branch, message).
-- `src/lib/seo.test.ts` — canonicals, OG/Twitter defaults, noindex options, robots (including the `/admin/` disallow) and sitemap contents, and JSON-LD: Product markup omits `offers` while sample pricing is on (and with `includeOffers: false`), includes an INR `Offer` with the giving price when `includeOffers: true` (URL, price, `priceCurrency`, seller) and never emits availability, brand or ratings; no opening hours are emitted.
+- `src/lib/seo.test.ts` — canonicals, OG/Twitter defaults, noindex options, robots (including the `/priceupdate/` disallow) and sitemap contents, and JSON-LD: Product markup omits `offers` while sample pricing is on (and with `includeOffers: false`), includes an INR `Offer` with the giving price when `includeOffers: true` (URL, price, `priceCurrency`, seller) and never emits availability, brand or ratings; no opening hours are emitted.
 
 Manual post-build leak check (run before publishing):
 
@@ -335,15 +304,15 @@ The build output in `out/` is plain static files. Any static host works (Netlify
    - Netlify / Cloudflare Pages: build command `npm run build`, publish directory `out`.
    - Other hosts: upload the contents of `out/` (e.g. `aws s3 sync out/ s3://<bucket> --delete` + CloudFront invalidation).
    - No redirects or rewrites are required for the routes: every page is a folder with `index.html` (`/catalogue/` → `catalogue/index.html`). Configure the host's 404 page to `404.html`.
-   - **For the browser price editor to work**, the host must build from the same GitHub repository and branch that `/admin/` connects to, with automatic deploys on push. If you only upload `out/` manually, `/admin/` can still commit the price file but nothing will rebuild until you run the build again.
+   - **For the browser price editor to work**, the host must build from the same GitHub repository and branch that `/priceupdate/` connects to, with automatic deploys on push. If you only upload `out/` manually, `/priceupdate/` can still commit the price file but nothing will rebuild until you run the build again.
 
 3. **Cache headers (recommended)** — long-lived immutable caching for `/_next/static/*` (hashed filenames); short or no-cache for HTML, `sitemap.xml` and `robots.txt`.
 
-4. **Custom domain and HTTPS** — serve at `https://lrkacupressurehealthcare.in` with HTTPS enforced. If the production origin differs, set `NEXT_PUBLIC_SITE_URL` in the build environment and rebuild so canonicals, Open Graph URLs, structured data, sitemap and robots all match.
+4. **Custom domain and HTTPS** — serve at `https://www.acupressurelrkhealthcare.in` with HTTPS enforced. If the production origin differs, set `NEXT_PUBLIC_SITE_URL` in the build environment and rebuild so canonicals, Open Graph URLs, structured data, sitemap and robots all match.
 
 5. **Environment variables** — set `NEXT_PUBLIC_SITE_URL` and (if used) `NEXT_PUBLIC_ENQUIRY_ENDPOINT` in the host's build settings **before** building; both are baked into the static output.
 
-6. **Post-deploy smoke test** — using `npm run preview` locally or the live domain, check: home hero, featured/category cards (prices + "From ₹"), catalogue search/filters (`/catalogue/?q=mat&category=cupping-hijama`), a product page price panel, a placeholder category (`/categories/beauty-instruments/` — no prices, "Range on enquiry"), `/wholesale/` and `/contact/` forms (validation + WhatsApp hand-off), the delivery-zone checker, mobile drawer, 404 page, `/sitemap.xml` and `/robots.txt`. Confirm the "Preview pricing" bar/sample markers are **absent** in production (i.e. `samplePricing: false` was built) and that the chosen products' MRP, giving price and discount match the approved price list. Then open `/admin/`, connect with the owner token, change one price, publish, and confirm the host rebuilds and the new figure appears (change it back afterwards if needed).
+6. **Post-deploy smoke test** — using `npm run preview` locally or the live domain, check: home hero, featured/category cards (prices + "From ₹"), catalogue search/filters (`/catalogue/?q=mat&category=cupping-hijama`), a product page price panel, a placeholder category (`/categories/beauty-instruments/` — no prices, "Range on enquiry"), `/wholesale/` and `/contact/` forms (validation + WhatsApp hand-off), the delivery-zone checker, mobile drawer, 404 page, `/sitemap.xml` and `/robots.txt`. Confirm the "Preview pricing" bar/sample markers are **absent** in production (i.e. `samplePricing: false` was built) and that the chosen products' MRP, giving price and discount match the approved price list. Then open `/priceupdate/`, connect with the owner token, change one price, publish, and confirm the host rebuilds and the new figure appears (change it back afterwards if needed).
 
 7. **Owner editor hardening** — after the first successful login, revoke any test tokens, set a token expiry reminder, and keep the GitHub account protected with 2FA. The admin page is intentionally unlinked and `noindex`, but it is still reachable by URL; the token is the access control.
 

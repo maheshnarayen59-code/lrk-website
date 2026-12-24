@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
         // The owner price editor is private and also sends noindex headers.
-        disallow: ["/admin/"],
+        disallow: ["/priceupdate/"],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

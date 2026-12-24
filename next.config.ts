@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Fully static export: deploy the generated `out/` directory to any static host/CDN.
-  output: "export",
+  // Pages are static; only the /api/admin routes run on the server.
+
   trailingSlash: true,
   images: { unoptimized: true },
   poweredByHeader: false,

@@ -13,6 +13,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AdminPage() {
+export default function PriceUpdatePage() {
   return <AdminPriceEditor />;
 }

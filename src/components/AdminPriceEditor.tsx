@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
-  ArrowUpRight,
   CheckCircle2,
   Loader2,
   PencilLine,
@@ -18,37 +17,17 @@ import { categoryBySlug } from "@/data/categories";
 import { products } from "@/data/products";
 import {
   MAX_PRICE_DIGITS,
-  PRICING_FILE_PATH,
-  PricingFileError,
-  buildCommitMessage,
   buildDraft,
-  buildPricingFile,
   findUnknownSlugs,
   getChangedSlugs,
   parseAmountInput,
-  parsePricingFile,
-  serializePricingFile,
   validatePricingDraft,
   type PriceDraft,
   type PricingDraft,
   type PricingFileData,
 } from "@/lib/admin-pricing";
-import {
-  GitHubError,
-  commitPricingFile,
-  fetchPricingFile,
-  isValidBranchName,
-  parseRepoInput,
-  type RepoConnection,
-} from "@/lib/github-contents";
 import { formatINR, getPriceBreakdown } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
-
-const STORAGE_KEYS = {
-  repo: "lrk-admin-repo",
-  branch: "lrk-admin-branch",
-  token: "lrk-admin-token",
-} as const;
 
 /** Product labels for the editor rows (names/codes are read from the catalogue). */
 const catalogRows = products.map((product) => ({
@@ -69,9 +48,7 @@ for (const row of catalogRows) {
 }
 
 type EditorSession = {
-  conn: RepoConnection;
   sha: string;
-  htmlUrl: string | null;
   baseline: PricingFileData;
   draft: PricingDraft;
   samplePricing: boolean;
@@ -79,39 +56,43 @@ type EditorSession = {
 
 type Busy = "connect" | "reload" | "publish" | null;
 
-type PublishNotice = {
-  commitSha: string;
-  commitUrl: string | null;
-  message: string;
-};
+type PriceResponse = { sha: string; data: PricingFileData };
 
-function readStorage(kind: "local" | "session", key: string): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return (kind === "local" ? window.localStorage : window.sessionStorage).getItem(key);
-  } catch {
-    return null;
+class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
   }
 }
 
-function writeStorage(kind: "local" | "session", key: string, value: string | null) {
-  if (typeof window === "undefined") return;
-  try {
-    const storage = kind === "local" ? window.localStorage : window.sessionStorage;
-    if (value === null) storage.removeItem(key);
-    else storage.setItem(key, value);
-  } catch {
-    // Storage can be blocked in private browsing modes; the editor still works.
+async function callApi<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const response = await fetch(path, {
+    method,
+    cache: "no-store",
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  }).catch(() => null);
+  if (!response) throw new ApiError("Could not reach the website. Check your internet.", 0);
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new ApiError(payload?.error ?? "Something went wrong. Please try again.", response.status);
   }
+  return payload as T;
 }
 
 function describeError(error: unknown): string {
-  if (error instanceof GitHubError || error instanceof PricingFileError) return error.message;
-  return "Something went wrong. Please try again.";
+  return error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
 }
 
-function shortSha(sha: string): string {
-  return sha.slice(0, 7);
+function toSession({ sha, data }: PriceResponse): EditorSession {
+  return {
+    sha,
+    baseline: data,
+    draft: buildDraft(data, productSlugs),
+    samplePricing: data.samplePricing,
+  };
 }
 
 function DiscountPreview({ mrp, price }: { mrp: string; price: string }) {
@@ -149,70 +130,25 @@ function DiscountPreview({ mrp, price }: { mrp: string; price: string }) {
   );
 }
 
-const subscribeNever = () => () => {};
-
-/** False during server rendering and hydration, true afterwards. */
-function useHydrated(): boolean {
-  return useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false,
-  );
-}
-
-/** Read a saved value from browser storage after hydration (hydration-safe). */
-function useStoredText(kind: "local" | "session", key: string): string {
-  return useSyncExternalStore(
-    subscribeNever,
-    () => readStorage(kind, key) ?? "",
-    () => "",
-  );
-}
-
-/**
- * Restores saved connection details after hydration. Repo/branch persist in
- * this browser; the token is kept for the browser session only. The inner
- * screen is remounted once after hydration so its inputs start from the saved
- * values without setting state inside an effect.
- */
 export function AdminPriceEditor() {
-  const hydrated = useHydrated();
-  const savedRepo = useStoredText("local", STORAGE_KEYS.repo);
-  const savedBranch = useStoredText("local", STORAGE_KEYS.branch);
-  const savedToken = useStoredText("session", STORAGE_KEYS.token);
-  return (
-    <AdminPriceEditorScreen
-      key={hydrated ? "restored" : "initial"}
-      initialRepo={savedRepo}
-      initialBranch={savedBranch || "main"}
-      initialToken={savedToken}
-    />
-  );
-}
-
-type AdminPriceEditorScreenProps = {
-  initialRepo: string;
-  initialBranch: string;
-  initialToken: string;
-};
-
-function AdminPriceEditorScreen({
-  initialRepo,
-  initialBranch,
-  initialToken,
-}: AdminPriceEditorScreenProps) {
-  // Connection form
-  const [repoInput, setRepoInput] = useState(initialRepo);
-  const [branchInput, setBranchInput] = useState(initialBranch);
-  const [tokenInput, setTokenInput] = useState(initialToken);
-  const [showToken, setShowToken] = useState(false);
+  // Sign-in form
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   // Loaded editor session
   const [session, setSession] = useState<EditorSession | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [connectError, setConnectError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<PublishNotice | null>(null);
+  const [notice, setNotice] = useState(false);
+
+  // Stay signed in after a page reload.
+  useEffect(() => {
+    callApi<PriceResponse>("/api/admin/pricing/")
+      .then((result) => setSession(toSession(result)))
+      .catch(() => {});
+  }, []);
 
   // Table filters
   const [query, setQuery] = useState("");
@@ -264,44 +200,18 @@ function AdminPriceEditorScreen({
   async function handleConnect(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setConnectError(null);
-
-    const repo = parseRepoInput(repoInput);
-    if (!repo) {
-      setConnectError("Enter the repository as owner/repo — for example yourname/lrk-website.");
+    if (!email.trim() || !password) {
+      setConnectError("Enter your email and password.");
       return;
     }
-    const branch = branchInput.trim();
-    if (!isValidBranchName(branch)) {
-      setConnectError("Enter a valid branch name, for example main.");
-      return;
-    }
-    const token = tokenInput.trim();
-    if (!token) {
-      setConnectError("Paste your GitHub fine-grained access token.");
-      return;
-    }
-
-    const conn: RepoConnection = { ...repo, branch, token };
     setBusy("connect");
     try {
-      const file = await fetchPricingFile(conn, PRICING_FILE_PATH);
-      const data = parsePricingFile(file.text);
-      writeStorage("local", STORAGE_KEYS.repo, `${repo.owner}/${repo.repo}`);
-      writeStorage("local", STORAGE_KEYS.branch, branch);
-      writeStorage("session", STORAGE_KEYS.token, token);
-      setSession({
-        conn,
-        sha: file.sha,
-        htmlUrl: file.htmlUrl,
-        baseline: data,
-        draft: buildDraft(data, productSlugs),
-        samplePricing: data.samplePricing,
-      });
+      await callApi("/api/admin/login/", "POST", { email, password });
+      setSession(toSession(await callApi<PriceResponse>("/api/admin/pricing/")));
+      setPassword("");
       setActionError(null);
-      setNotice(null);
-      setQuery("");
-      setCategoryFilter("all");
-      setChangedOnly(false);
+      setNotice(false);
+      clearFilters();
     } catch (error) {
       setConnectError(describeError(error));
     } finally {
@@ -309,24 +219,25 @@ function AdminPriceEditorScreen({
     }
   }
 
+  /** An expired sign-in returns the owner to the form. */
+  function handleActionError(error: unknown) {
+    if (error instanceof ApiError && error.status === 401) {
+      setSession(null);
+      setConnectError("Your sign-in expired. Please sign in again.");
+    } else {
+      setActionError(describeError(error));
+    }
+  }
+
   async function handleReload() {
     if (!session || busy) return;
     setBusy("reload");
     setActionError(null);
-    setNotice(null);
+    setNotice(false);
     try {
-      const file = await fetchPricingFile(session.conn, PRICING_FILE_PATH);
-      const data = parsePricingFile(file.text);
-      setSession({
-        ...session,
-        sha: file.sha,
-        htmlUrl: file.htmlUrl,
-        baseline: data,
-        draft: buildDraft(data, productSlugs),
-        samplePricing: data.samplePricing,
-      });
+      setSession(toSession(await callApi<PriceResponse>("/api/admin/pricing/")));
     } catch (error) {
-      setActionError(describeError(error));
+      handleActionError(error);
     } finally {
       setBusy(null);
     }
@@ -334,42 +245,20 @@ function AdminPriceEditorScreen({
 
   async function handlePublish() {
     if (!session || busy || unknownSlugs.length > 0) return;
-    const currentValidation = validatePricingDraft(
-      productSlugs,
-      session.draft,
-      session.samplePricing,
-    );
-    if (!currentValidation.isValid) return;
-
-    const nextData = buildPricingFile(productSlugs, session.draft, session.samplePricing);
-    const text = serializePricingFile(nextData, productSlugs);
-    const message = buildCommitMessage(session.baseline, nextData, productSlugs);
-
     setBusy("publish");
     setActionError(null);
-    setNotice(null);
+    setNotice(false);
     try {
-      const result = await commitPricingFile(session.conn, {
-        path: PRICING_FILE_PATH,
-        text,
+      const result = await callApi<PriceResponse>("/api/admin/pricing/", "PUT", {
         sha: session.sha,
-        message,
+        samplePricing: session.samplePricing,
+        draft: session.draft,
       });
-      setSession({
-        ...session,
-        sha: result.contentSha,
-        baseline: nextData,
-        draft: buildDraft(nextData, productSlugs),
-        samplePricing: nextData.samplePricing,
-      });
+      setSession(toSession(result));
       setChangedOnly(false);
-      setNotice({
-        commitSha: result.commitSha,
-        commitUrl: result.commitUrl,
-        message,
-      });
+      setNotice(true);
     } catch (error) {
-      setActionError(describeError(error));
+      handleActionError(error);
     } finally {
       setBusy(null);
     }
@@ -385,7 +274,7 @@ function AdminPriceEditorScreen({
         [slug]: { ...session.draft[slug], [field]: digits },
       },
     });
-    setNotice(null);
+    setNotice(false);
   }
 
   function resetRow(slug: string) {
@@ -400,7 +289,7 @@ function AdminPriceEditorScreen({
           : { mrp: "", price: "" },
       },
     });
-    setNotice(null);
+    setNotice(false);
   }
 
   function discardAll() {
@@ -410,13 +299,13 @@ function AdminPriceEditorScreen({
       draft: buildDraft(session.baseline, productSlugs),
       samplePricing: session.baseline.samplePricing,
     });
-    setNotice(null);
+    setNotice(false);
   }
 
   function toggleSamplePricing() {
     if (!session) return;
     setSession({ ...session, samplePricing: !session.samplePricing });
-    setNotice(null);
+    setNotice(false);
   }
 
   function clearFilters() {
@@ -427,16 +316,14 @@ function AdminPriceEditorScreen({
 
   function handleSignOut() {
     if (busy) return;
-    writeStorage("session", STORAGE_KEYS.token, null);
+    void callApi("/api/admin/login/", "DELETE").catch(() => {});
     setSession(null);
-    setTokenInput("");
-    setShowToken(false);
+    setPassword("");
+    setShowPassword(false);
     setActionError(null);
-    setNotice(null);
+    setNotice(false);
     setConnectError(null);
-    setQuery("");
-    setCategoryFilter("all");
-    setChangedOnly(false);
+    clearFilters();
   }
 
   const tableGrid =
@@ -451,198 +338,89 @@ function AdminPriceEditorScreen({
             Price list <span className="serif-accent text-gold-300">editor.</span>
           </>
         }
-        description="Update Actual MRP and LRK giving prices, or switch the sample-pricing preview on or off — right from the browser. Publishing saves the change to your website repository and your host rebuilds the site automatically."
-        breadcrumbs={[{ name: "Price list editor", href: "/admin/" }]}
+        description="Update Actual MRP and LRK giving prices, or switch the sample-pricing preview on or off — right from the browser. After you publish, the website updates itself automatically."
+        breadcrumbs={[{ name: "Price list editor", href: "/priceupdate/" }]}
       />
 
       <section className="bg-paper pb-20 pt-10 sm:pt-12 lg:pb-24">
         <div className="container-lrk">
           {!session ? (
-            <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
-              <div className="lg:col-span-7">
-                <div className="card-surface p-6 sm:p-8">
-                  <p className="eyebrow eyebrow-plain text-[0.64rem]">Step 1</p>
-                  <h2 className="mt-2 font-display text-[1.5rem] font-bold tracking-[-0.025em] text-forest-900">
-                    Connect to your price file
-                  </h2>
-                  <p className="mt-2.5 text-[0.9rem] leading-relaxed text-ink-600">
-                    Sign in with a GitHub token that has read and write access to your website
-                    repository. Nothing can be changed without it.
-                  </p>
-
-                  <form onSubmit={handleConnect} noValidate className="mt-6 space-y-5">
-                    <div className="grid gap-5 sm:grid-cols-2">
-                      <div>
-                        <label htmlFor="admin-repo" className="field-label">
-                          GitHub repository <span className="text-gold-700">*</span>
-                        </label>
-                        <input
-                          id="admin-repo"
-                          name="admin-repo"
-                          type="text"
-                          className="field-input"
-                          placeholder="yourname/lrk-website"
-                          value={repoInput}
-                          onChange={(event) => setRepoInput(event.target.value)}
-                          autoComplete="off"
-                          autoCapitalize="none"
-                          spellCheck={false}
-                          aria-required="true"
-                        />
-                        <p className="field-hint">
-                          The repository that holds this website’s code, as owner/repo.
-                        </p>
-                      </div>
-                      <div>
-                        <label htmlFor="admin-branch" className="field-label">
-                          Branch <span className="text-gold-700">*</span>
-                        </label>
-                        <input
-                          id="admin-branch"
-                          name="admin-branch"
-                          type="text"
-                          className="field-input"
-                          placeholder="main"
-                          value={branchInput}
-                          onChange={(event) => setBranchInput(event.target.value)}
-                          autoComplete="off"
-                          autoCapitalize="none"
-                          spellCheck={false}
-                          aria-required="true"
-                        />
-                        <p className="field-hint">
-                          The branch your hosting provider builds and publishes.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label htmlFor="admin-token" className="field-label">
-                        GitHub fine-grained token <span className="text-gold-700">*</span>
-                      </label>
-                      <div className="relative">
-                        <input
-                          id="admin-token"
-                          name="admin-token"
-                          type={showToken ? "text" : "password"}
-                          className="field-input pr-20"
-                          placeholder="github_pat_…"
-                          value={tokenInput}
-                          onChange={(event) => setTokenInput(event.target.value)}
-                          autoComplete="off"
-                          autoCapitalize="none"
-                          spellCheck={false}
-                          aria-required="true"
-                          aria-describedby="admin-token-hint"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowToken((value) => !value)}
-                          aria-pressed={showToken}
-                          aria-label={showToken ? "Hide token" : "Show token"}
-                          className="absolute right-2 top-1/2 inline-flex min-h-9 -translate-y-1/2 items-center rounded-full px-3 font-display text-[0.74rem] font-bold text-emerald-800 transition-colors hover:bg-sage-50"
-                        >
-                          {showToken ? "Hide" : "Show"}
-                        </button>
-                      </div>
-                      <p id="admin-token-hint" className="field-hint">
-                        Needs{" "}
-                        <strong className="font-semibold text-ink-700">
-                          Repository permissions → Contents: Read and write
-                        </strong>{" "}
-                        on this repository. The token stays in this browser tab, is sent only to
-                        api.github.com, and is never added to the website.
-                      </p>
-                    </div>
-
-                    {connectError && (
-                      <div
-                        role="alert"
-                        className="flex items-start gap-2.5 rounded-2xl border border-danger/25 bg-danger-soft px-4 py-3 text-[0.86rem] leading-relaxed text-ink-800"
-                      >
-                        <AlertCircle
-                          className="mt-0.5 h-4 w-4 shrink-0 text-danger"
-                          aria-hidden="true"
-                        />
-                        <p>{connectError}</p>
-                      </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                      <button type="submit" className="btn btn-primary" disabled={busy === "connect"}>
-                        {busy === "connect" ? (
-                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                        )}
-                        {busy === "connect" ? "Loading price list…" : "Load price list"}
-                      </button>
-                      <a
-                        href="https://github.com/settings/personal-access-tokens/new"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 font-display text-[0.8rem] font-bold text-emerald-800 underline decoration-gold-400 decoration-2 underline-offset-4 transition-colors hover:text-forest-900"
-                      >
-                        Create a fine-grained token
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    </div>
-                  </form>
-                </div>
-              </div>
-
-              <aside className="lg:col-span-5">
-                <div className="rounded-[1.6rem] border border-gold-400/50 bg-gradient-to-br from-gold-100/70 via-ivory-50 to-ivory-50 p-6 shadow-card sm:p-7">
-                  <p className="eyebrow eyebrow-plain text-[0.64rem]">How publishing works</p>
-                  <h2 className="mt-2 font-display text-[1.3rem] font-bold tracking-[-0.02em] text-forest-900">
-                    Edit here, rebuild automatically.
-                  </h2>
-                  <ol className="mt-5 space-y-4">
-                    {[
-                      {
-                        title: "Load",
-                        body: "Prices are read live from content/pricing.json in your repository.",
-                      },
-                      {
-                        title: "Edit",
-                        body: "Change the Actual MRP or LRK giving price for any product. The discount % and amount saved preview instantly.",
-                      },
-                      {
-                        title: "Publish to website",
-                        body: "Saves a Git commit to your repository. Your host (Netlify, Cloudflare Pages, Vercel, etc.) rebuilds and the live site updates — usually in 1–3 minutes.",
-                      },
-                    ].map((step, index) => (
-                      <li key={step.title} className="flex items-start gap-3.5">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest-900 font-display text-[0.72rem] font-extrabold text-gold-300">
-                          {index + 1}
-                        </span>
-                        <div>
-                          <p className="font-display text-[0.9rem] font-bold text-forest-900">
-                            {step.title}
-                          </p>
-                          <p className="mt-1 text-[0.84rem] leading-relaxed text-ink-600">
-                            {step.body}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                  <div className="mt-6 rounded-2xl border border-line bg-card/80 px-4 py-3.5 text-[0.8rem] leading-relaxed text-ink-600">
-                    <p className="font-semibold text-ink-800">Good to know</p>
-                    <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                      <li>
-                        This screen edits prices and the preview-mode switch only. Product names,
-                        photos and page text stay in the code for now.
-                      </li>
-                      <li>
-                        Your hosting must be connected to this GitHub repository so a commit
-                        triggers a rebuild.
-                      </li>
-                      <li>This page is hidden from search engines and not linked in the site menu.</li>
-                    </ul>
+            <div className="mx-auto max-w-md">
+              <div className="card-surface p-6 sm:p-8">
+                <h2 className="font-display text-[1.5rem] font-bold tracking-[-0.025em] text-forest-900">
+                  Sign in
+                </h2>
+                <form onSubmit={handleConnect} noValidate className="mt-6 space-y-5">
+                  <div>
+                    <label htmlFor="admin-email" className="field-label">
+                      Email <span className="text-gold-700">*</span>
+                    </label>
+                    <input
+                      id="admin-email"
+                      name="email"
+                      type="email"
+                      className="field-input"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      aria-required="true"
+                    />
                   </div>
-                </div>
-              </aside>
+
+                  <div>
+                    <label htmlFor="admin-password" className="field-label">
+                      Password <span className="text-gold-700">*</span>
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="admin-password"
+                        name="password"
+                        type={showPassword ? "text" : "password"}
+                        className="field-input pr-20"
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        autoComplete="current-password"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        aria-required="true"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((value) => !value)}
+                        aria-pressed={showPassword}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        className="absolute right-2 top-1/2 inline-flex min-h-9 -translate-y-1/2 items-center rounded-full px-3 font-display text-[0.74rem] font-bold text-emerald-800 transition-colors hover:bg-sage-50"
+                      >
+                        {showPassword ? "Hide" : "Show"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {connectError && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2.5 rounded-2xl border border-danger/25 bg-danger-soft px-4 py-3 text-[0.86rem] leading-relaxed text-ink-800"
+                    >
+                      <AlertCircle
+                        className="mt-0.5 h-4 w-4 shrink-0 text-danger"
+                        aria-hidden="true"
+                      />
+                      <p>{connectError}</p>
+                    </div>
+                  )}
+
+                  <button type="submit" className="btn btn-primary" disabled={busy === "connect"}>
+                    {busy === "connect" ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    {busy === "connect" ? "Signing in…" : "Sign in"}
+                  </button>
+                </form>
+              </div>
             </div>
           ) : (
             <>
@@ -650,38 +428,10 @@ function AdminPriceEditorScreen({
               <div className="card-surface p-5 sm:p-6">
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-sage-200 bg-sage-50 px-3 py-1 font-display text-[0.68rem] font-bold text-emerald-800">
-                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        Connected
-                      </span>
-                      <span className="rounded-full border border-line bg-ivory-50 px-3 py-1 font-mono text-[0.72rem] font-medium text-ink-700">
-                        {session.conn.owner}/{session.conn.repo}
-                      </span>
-                      <span className="rounded-full border border-line bg-ivory-50 px-3 py-1 font-mono text-[0.72rem] font-medium text-ink-700">
-                        {session.conn.branch}
-                      </span>
-                      <span className="rounded-full border border-line bg-ivory-50 px-3 py-1 font-mono text-[0.72rem] font-medium text-ink-700">
-                        {PRICING_FILE_PATH}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-[0.8rem] text-ink-500">
-                      Loaded file version{" "}
-                      <span className="font-mono text-ink-700">{shortSha(session.sha)}</span>
-                      {session.htmlUrl && (
-                        <>
-                          {" · "}
-                          <a
-                            href={session.htmlUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-semibold text-emerald-800 underline decoration-gold-400 decoration-2 underline-offset-4 hover:text-forest-900"
-                          >
-                            View price file on GitHub
-                          </a>
-                        </>
-                      )}
-                    </p>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-sage-200 bg-sage-50 px-3 py-1 font-display text-[0.68rem] font-bold text-emerald-800">
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Signed in
+                    </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <button
@@ -689,14 +439,14 @@ function AdminPriceEditorScreen({
                       onClick={handleReload}
                       disabled={busy !== null}
                       className="btn btn-outline-dark btn-sm"
-                      title="Loads the latest file from GitHub and discards unsaved edits"
+                      title="Loads the latest saved prices and discards unsaved edits"
                     >
                       {busy === "reload" ? (
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                       ) : (
                         <RotateCcw className="h-4 w-4" aria-hidden="true" />
                       )}
-                      {busy === "reload" ? "Reloading…" : "Reload from GitHub"}
+                      {busy === "reload" ? "Reloading…" : "Reload prices"}
                     </button>
                     <button
                       type="button"
@@ -709,9 +459,7 @@ function AdminPriceEditorScreen({
                   </div>
                 </div>
                 <p className="mt-3 text-[0.76rem] leading-relaxed text-ink-500">
-                  Reloading replaces any unsaved edits with the latest file on GitHub. The
-                  repository and branch are remembered in this browser; the token is kept only for
-                  this browser session.
+                  Reloading replaces any unsaved edits with the latest saved prices.
                 </p>
               </div>
 
@@ -729,25 +477,13 @@ function AdminPriceEditorScreen({
                     />
                     <div>
                       <p className="font-display text-[0.92rem] font-bold text-forest-900">
-                        Published to GitHub — commit {shortSha(notice.commitSha)}
+                        Published
                       </p>
                       <p className="mt-1 text-[0.86rem] leading-relaxed text-ink-700">
-                        “{notice.message}” was committed. Your host will rebuild the website; the
-                        updated prices usually appear on the live site within 1–3 minutes.
+                        The website is rebuilding. The new prices usually appear within 1–3 minutes.
                       </p>
                     </div>
                   </div>
-                  {notice.commitUrl && (
-                    <a
-                      href={notice.commitUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn-outline-dark btn-sm shrink-0"
-                    >
-                      View commit
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  )}
                 </div>
               )}
 
@@ -780,11 +516,11 @@ function AdminPriceEditorScreen({
                   />
                   <div>
                     <p className="font-display text-[0.88rem] font-bold text-ink-900">
-                      The price file has entries for unknown products
+                      The price list has entries for unknown products
                     </p>
                     <p className="mt-0.5">
                       content/pricing.json contains prices for products that are not in the
-                      catalogue: {unknownSlugs.join(", ")}. Remove those entries on GitHub and
+                      catalogue: {unknownSlugs.join(", ")}. Ask your developer to remove them, then
                       reload before publishing from here.
                     </p>
                   </div>
@@ -876,7 +612,7 @@ function AdminPriceEditorScreen({
                       {validation?.isValid === false
                         ? `${validation.errorCount} ${validation.errorCount === 1 ? "row needs" : "rows need"} attention before you can publish.`
                         : dirty
-                          ? "Review the highlighted rows, then publish to commit the file to GitHub."
+                          ? "Review the highlighted rows, then publish."
                           : "Edit a price or switch preview mode to make a change."}
                     </p>
                   </div>
@@ -1044,7 +780,7 @@ function AdminPriceEditorScreen({
                                 <p className="mt-1.5 text-[0.76rem] leading-relaxed text-ink-600">
                                   {base ? (
                                     <>
-                                      On GitHub now: MRP{" "}
+                                      Live now: MRP{" "}
                                       <span className="font-semibold text-ink-800">
                                         {formatINR(base.mrp)}
                                       </span>
@@ -1054,7 +790,7 @@ function AdminPriceEditorScreen({
                                       </span>
                                     </>
                                   ) : (
-                                    "Not in the price file on GitHub yet."
+                                    "Not in the saved price list yet."
                                   )}{" "}
                                   <button
                                     type="button"

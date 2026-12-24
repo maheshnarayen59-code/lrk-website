@@ -10,7 +10,7 @@
  * and structured data.
  *
  * HOW TO UPDATE PRICES
- * 1. In the browser (after deployment): open `/admin/` and publish changes —
+ * 1. In the browser (after deployment): open `/priceupdate/` and publish changes —
  *    see README "Owner price editor". That commits `content/pricing.json` to
  *    the repository; the host rebuilds the site automatically.
  * 2. Or edit `content/pricing.json` directly in the repository:
