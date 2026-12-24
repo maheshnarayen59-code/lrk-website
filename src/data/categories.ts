@@ -42,7 +42,8 @@ export const categories: Category[] = [
     summary: "Mats, slippers, khadau, twisters and hand-held acupressure tools.",
     description:
       "Browse acupressure mats, acupressure slippers, wooden khadau, twisters and related instruments listed in the LRK catalogue. Models and variants are confirmed by our team on enquiry.",
-    image: "/images/categories/acupressure-instruments.webp",
+    image:
+      "https://res.cloudinary.com/o34o6g3a/image/upload/v1798098877/Acupuncture_Instruments_Wellness_Display.png",
     coverProduct: "acupressure-mat-i-super-copper",
     icon: "hand",
     subgroups: ["Acupressure mats", "Acupressure slippers", "Khadau", "Twisters & discs", "Hand-held tools"],

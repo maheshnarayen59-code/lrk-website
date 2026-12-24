@@ -112,8 +112,12 @@ describe("category data integrity", () => {
       expect(category.summary.trim().length).toBeGreaterThan(10);
       expect(category.description.trim().length).toBeGreaterThan(40);
       expect(category.subgroups.length).toBeGreaterThan(0);
-      expect(category.image.startsWith("/images/categories/")).toBe(true);
-      expect(publicFileExists(category.image), `missing ${category.image}`).toBe(true);
+      expect(isValidImageUrl(category.image), category.image).toBe(true);
+      if (category.image.startsWith("/")) {
+        expect(publicFileExists(category.image), `missing ${category.image}`).toBe(true);
+      } else {
+        expect(category.image.startsWith("https://"), category.image).toBe(true);
+      }
     }
   });
 
