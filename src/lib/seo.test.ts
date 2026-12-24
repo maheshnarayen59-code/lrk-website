@@ -173,6 +173,7 @@ describe("robots.txt and sitemap.xml", () => {
       expect(urls).not.toContain(`${site.url}/${policy.slug}/`);
     }
     expect(new Set(urls).size).toBe(urls.length);
-    expect(urls).toHaveLength(6 + categories.length + products.length);
+    const approvedPolicies = policies.filter((p) => p.approved).length;
+    expect(urls).toHaveLength(6 + categories.length + products.length + approvedPolicies);
   });
 });

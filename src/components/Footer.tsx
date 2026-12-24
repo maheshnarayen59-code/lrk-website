@@ -199,9 +199,11 @@ export function Footer() {
                   className="inline-flex items-center gap-1.5 text-[0.82rem] text-ivory-100/60 transition-colors hover:text-gold-300"
                 >
                   {policy.shortTitle}
-                  <span className="rounded-full border border-gold-400/25 px-1.5 py-px text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-gold-300/80">
-                    Pending
-                  </span>
+                  {!policy.approved && (
+                    <span className="rounded-full border border-gold-400/25 px-1.5 py-px text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-gold-300/80">
+                      Pending
+                    </span>
+                  )}
                 </Link>
               ))}
             </div>

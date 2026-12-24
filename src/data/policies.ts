@@ -2,6 +2,8 @@ export type PolicySection = {
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
+  /** Text shown after the bullet list. */
+  closing?: string[];
 };
 
 export type Policy = {
@@ -9,8 +11,10 @@ export type Policy = {
   title: string;
   shortTitle: string;
   summary: string;
-  /** All policies remain pending owner approval; pages are noindex until approved. */
+  /** Pending policies show a notice and are noindex until the owner approves them. */
   approved: boolean;
+  /** Date shown on an approved policy. */
+  lastUpdated?: string;
   statusNote: string;
   sections: PolicySection[];
 };
@@ -27,24 +31,154 @@ export const policies: Policy[] = [
     title: "Privacy Policy",
     shortTitle: "Privacy Policy",
     summary: "How LRK handles information you share through this website and enquiry channels.",
-    approved: false,
-    statusNote: PENDING_STATUS_NOTE,
+    approved: true,
+    lastUpdated: "24 December 2026",
+    statusNote: "Approved by the owner of LRK Acupressure Healthcare Systems.",
     sections: [
       {
-        heading: "What is true today",
-        bullets: [
-          "This website does not currently offer customer accounts, a shopping cart, online checkout or online payment collection.",
-          "We do not run advertising trackers or sell personal information.",
-          "Enquiry forms validate your input in your browser. When a form delivery service is not configured, the form prepares a WhatsApp message that you choose to send yourself — nothing reaches LRK until you press Send in WhatsApp.",
-          "When an enquiry endpoint is configured, the details you submit are transmitted to LRK so our team can respond to your enquiry.",
-          "If you contact us on WhatsApp, by phone, email or Instagram, the information you share is handled through those services and used to respond to your enquiry.",
+        heading: "Welcome",
+        paragraphs: [
+          "Welcome to LRK Acupressure Healthcare Systems. Your privacy is important to us. This Privacy Policy explains how we collect, use, store, and protect your personal information when you visit our website or purchase products from us.",
+          "By using our website, you agree to the practices described in this Privacy Policy.",
         ],
       },
       {
-        heading: "What will be added before online checkout",
+        heading: "1. Information We Collect",
         paragraphs: [
-          "A complete privacy policy will be published here before checkout goes live. It will explain what personal information we collect, why we collect it, how long we keep it, who we share it with, and how you can request access, correction or deletion.",
-          "To ask a privacy question or request removal of an enquiry you have sent us, contact LRK using the details on the Contact page or email acupressurelrk@gmail.com.",
+          "When you visit our website, contact us, or place an order, we may collect the following information:",
+        ],
+        bullets: [
+          "Full Name",
+          "Mobile Number",
+          "Email Address",
+          "Delivery Address",
+          "City and PIN Code",
+          "Order and purchase details",
+          "Communication and customer support information",
+        ],
+        closing: [
+          "We may also collect basic technical information, such as IP address, browser type, device information, and website usage data through cookies and similar technologies.",
+        ],
+      },
+      {
+        heading: "2. How We Use Your Information",
+        paragraphs: ["We use your personal information for the following purposes:"],
+        bullets: [
+          "To process and manage customer orders.",
+          "To arrange product deliveries within Hyderabad.",
+          "To communicate order confirmations and updates.",
+          "To respond to customer enquiries.",
+          "To provide customer support.",
+          "To improve our website and shopping experience.",
+          "To share important service-related updates.",
+          "To prevent fraudulent or unauthorized activities.",
+        ],
+      },
+      {
+        heading: "3. Product Orders and Delivery",
+        paragraphs: [
+          "LRK Acupressure Healthcare Systems provides online ordering and delivery services within Hyderabad city.",
+          "Customer information, including name, phone number, and delivery address, may be used to coordinate and complete deliveries.",
+          "Delivery charges may vary depending on the customer's location and delivery distance.",
+        ],
+      },
+      {
+        heading: "4. Payment Information",
+        paragraphs: [
+          "We take customer payment security seriously.",
+          "We do not request or store sensitive banking information, debit card PINs, credit card PINs, or OTPs through our website.",
+          "Where online payment services are introduced, payments will be processed through the applicable payment gateway under its security and privacy policies.",
+        ],
+      },
+      {
+        heading: "5. Cookies and Tracking Technologies",
+        paragraphs: ["Our website may use cookies and similar technologies to:"],
+        bullets: [
+          "Improve website functionality.",
+          "Understand visitor behaviour.",
+          "Remember customer preferences.",
+          "Improve website performance.",
+          "Analyse website traffic.",
+        ],
+        closing: [
+          "You can manage or disable cookies through your browser settings. Some website features may not function properly if cookies are disabled.",
+        ],
+      },
+      {
+        heading: "6. Sharing of Personal Information",
+        paragraphs: [
+          "We respect your privacy and do not sell or rent your personal information to third parties.",
+          "We may share necessary information with trusted service providers when required for:",
+        ],
+        bullets: [
+          "Product delivery.",
+          "Website hosting and maintenance.",
+          "Payment processing.",
+          "Customer support.",
+          "Legal and regulatory compliance.",
+        ],
+        closing: ["Such information will be shared only as necessary for the relevant purpose."],
+      },
+      {
+        heading: "7. Data Security",
+        paragraphs: [
+          "We take reasonable technical and organisational measures to protect your personal information against unauthorized access, misuse, alteration, disclosure, or loss.",
+          "However, no internet-based system can guarantee complete security.",
+        ],
+      },
+      {
+        heading: "8. Data Retention",
+        paragraphs: [
+          "We retain customer information only for as long as necessary to fulfil the purposes described in this policy, meet applicable legal requirements, resolve disputes, and maintain business records.",
+        ],
+      },
+      {
+        heading: "9. Your Privacy Rights",
+        paragraphs: ["You may contact us to:"],
+        bullets: [
+          "Request access to your personal information.",
+          "Request correction of inaccurate information.",
+          "Request deletion of personal information, subject to applicable legal requirements.",
+          "Withdraw consent where processing is based on consent.",
+          "Raise questions or concerns about how your information is used.",
+        ],
+      },
+      {
+        heading: "10. Third-Party Websites",
+        paragraphs: [
+          "Our website may contain links to third-party websites or services.",
+          "We are not responsible for the privacy practices or content of external websites. We recommend reviewing their privacy policies before sharing personal information.",
+        ],
+      },
+      {
+        heading: "11. Children's Privacy",
+        paragraphs: [
+          "Our website and services are not specifically directed towards children. We do not knowingly collect children's personal information without appropriate consent where required by applicable law.",
+        ],
+      },
+      {
+        heading: "12. Changes to This Privacy Policy",
+        paragraphs: [
+          "We may update this Privacy Policy from time to time to reflect changes in our business practices, website features, or applicable laws.",
+          "Any updates will be published on this page with a revised Last Updated date.",
+        ],
+      },
+      {
+        heading: "13. Contact Us",
+        paragraphs: [
+          "If you have questions, concerns, or requests regarding this Privacy Policy, please contact us.",
+          "LRK Acupressure Healthcare Systems",
+        ],
+        bullets: [
+          "Location: Hyderabad, Telangana, India",
+          "PIN Code: 500001",
+          "Phone / WhatsApp: +91 90325 19502",
+          "Email: acupressurelrk@gmail.com",
+          "Website: https://www.acupressurelrkhealthcare.in",
+        ],
+        closing: [
+          "We are committed to respecting your privacy and protecting your personal information.",
+          "Thank you for trusting LRK Acupressure Healthcare Systems.",
         ],
       },
     ],

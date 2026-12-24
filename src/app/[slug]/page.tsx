@@ -61,17 +61,25 @@ export default async function PolicyPage({ params }: PageProps) {
         description={policy.summary}
         breadcrumbs={[{ name: policy.title, href: `/${policy.slug}/` }]}
       >
-        <span className="glass-pill">Pending owner approval</span>
-        <span className="glass-pill">Noindex until approved</span>
+        {policy.approved ? (
+          <span className="glass-pill">Last updated: {policy.lastUpdated}</span>
+        ) : (
+          <>
+            <span className="glass-pill">Pending owner approval</span>
+            <span className="glass-pill">Noindex until approved</span>
+          </>
+        )}
       </PageHero>
 
       <section className="section bg-paper">
         <div className="container-lrk">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-8">
-              <PolicyPendingNotice note={policy.statusNote} message={POLICY_PENDING_MESSAGE} />
+              {!policy.approved && (
+                <PolicyPendingNotice note={policy.statusNote} message={POLICY_PENDING_MESSAGE} />
+              )}
 
-              <div className="prose-lrk mt-10 max-w-none">
+              <div className={`prose-lrk max-w-none ${policy.approved ? "" : "mt-10"}`}>
                 {policy.sections.map((section) => (
                   <section key={section.heading} className="mt-10 first:mt-0">
                     <h2 className="title-md text-forest-900">{section.heading}</h2>
@@ -94,6 +102,11 @@ export default async function PolicyPage({ params }: PageProps) {
                         ))}
                       </ul>
                     )}
+                    {section.closing?.map((paragraph) => (
+                      <p key={paragraph} className="mt-4 text-[0.95rem] leading-[1.85] text-ink-700">
+                        {paragraph}
+                      </p>
+                    ))}
                   </section>
                 ))}
               </div>
@@ -104,8 +117,10 @@ export default async function PolicyPage({ params }: PageProps) {
                   Talk to our team directly.
                 </h2>
                 <p className="mt-2.5 max-w-xl text-[0.9rem] leading-relaxed text-ink-600">
-                  Until the approved policy is published, our team can explain how your enquiry or
-                  purchase is handled. Reach us on WhatsApp, by phone during store hours ({site.hours.display}), or by
+                  {policy.approved
+                    ? "Our team can explain how your enquiry or purchase is handled."
+                    : "Until the approved policy is published, our team can explain how your enquiry or purchase is handled."}{" "}
+                  Reach us on WhatsApp, by phone during store hours ({site.hours.display}), or by
                   email.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2.5">

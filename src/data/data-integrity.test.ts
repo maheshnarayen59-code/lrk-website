@@ -124,7 +124,7 @@ describe("category data integrity", () => {
 });
 
 describe("policy, FAQ and site data", () => {
-  it("lists five policies that are all pending owner approval with the required notice", () => {
+  it("lists five policies, with only the owner-approved ones marked approved", () => {
     expect(policies.map((p) => p.slug)).toEqual([
       "privacy-policy",
       "terms-and-conditions",
@@ -136,7 +136,7 @@ describe("policy, FAQ and site data", () => {
       "Policy information will be updated before online checkout.",
     );
     for (const policy of policies) {
-      expect(policy.approved).toBe(false);
+      expect(policy.approved, policy.slug).toBe(policy.slug === "privacy-policy");
       expect(policy.sections.length).toBeGreaterThan(0);
       expect(policy.statusNote.length).toBeGreaterThan(10);
     }
