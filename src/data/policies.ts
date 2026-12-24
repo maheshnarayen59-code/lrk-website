@@ -455,22 +455,109 @@ export const policies: Policy[] = [
     slug: "returns-refunds",
     title: "Returns & Refunds Policy",
     shortTitle: "Returns & Refunds",
-    summary: "How returns, exchanges and refunds will be handled for LRK orders.",
-    approved: false,
-    statusNote: PENDING_STATUS_NOTE,
+    summary: "How returns, replacements, cancellations and refunds are handled for LRK orders.",
+    approved: true,
+    lastUpdated: "24 December 2026",
+    statusNote: "Approved by the owner of LRK Acupressure Healthcare Systems.",
     sections: [
       {
-        heading: "What is true today",
-        bullets: [
-          "Online checkout, online payments and Cash on Delivery are not available yet, so no online order or payment is collected on this website.",
-          "Returns, exchanges, refunds and the process for damaged or incorrect items are being finalised by the owner.",
+        heading: "1. Our Policy",
+        paragraphs: [
+          "At LRK Acupressure Healthcare Systems, we aim to provide customers with quality acupressure, acupuncture, physiotherapy, wellness, and healthcare support products.",
+          "If you receive a damaged, defective, incorrect, or incomplete product, please contact our team so we can review your concern and assist you.",
         ],
       },
       {
-        heading: "What will be added before online checkout",
+        heading: "2. Eligible Return Requests",
+        paragraphs: ["A return or replacement request may be considered in the following situations:"],
+        bullets: [
+          "The product received is damaged.",
+          "The wrong product was delivered.",
+          "The product has a manufacturing defect.",
+          "The delivered order is incomplete or missing an item.",
+        ],
+        closing: ["All requests are subject to verification and review."],
+      },
+      {
+        heading: "3. Reporting a Product Issue",
         paragraphs: [
-          "The approved returns and refunds policy — covering eligibility, time limits, product condition, refund method and timelines — will be published here before online checkout is enabled.",
-          "Until then, please ask our team which process applies to your product before you buy. Contact us on WhatsApp or call +91 90325 19502.",
+          "If you receive a damaged, defective, or incorrect product, please contact us as soon as possible after delivery.",
+          "To help us review your request, please provide:",
+        ],
+        bullets: [
+          "Your order details or purchase proof.",
+          "Clear photographs or videos showing the issue.",
+          "A brief description of the problem.",
+          "Your contact details.",
+        ],
+        closing: ["Our team will review the information and guide you through the next steps."],
+      },
+      {
+        heading: "4. Products That May Not Be Eligible for Return",
+        paragraphs: [
+          "For hygiene, safety, and product-condition reasons, certain products may not be eligible for return once opened, used, or unsealed, unless they are damaged, defective, incorrect, or otherwise eligible under applicable law.",
+          "Examples may include:",
+        ],
+        bullets: [
+          "Acupuncture needles and other sterile products.",
+          "Personal-use products.",
+          "Used or opened hygiene-related products.",
+          "Products damaged due to misuse or improper handling.",
+        ],
+        closing: [
+          "This policy does not limit any rights customers may have under applicable consumer protection laws.",
+        ],
+      },
+      {
+        heading: "5. Return Approval",
+        paragraphs: [
+          "Please contact our team before sending any product back.",
+          "Returns or replacements must be reviewed and approved by our team. We will communicate the return instructions and applicable process after reviewing the request.",
+          "Do not send products to our store without receiving return instructions.",
+        ],
+      },
+      {
+        heading: "6. Refunds",
+        paragraphs: [
+          "If a refund is approved, our team will communicate the refund process and expected timeline.",
+          "The refund method and processing time may depend on the original payment method and the payment provider's procedures.",
+          "Any applicable refund will be handled in accordance with the agreed resolution and applicable law.",
+        ],
+      },
+      {
+        heading: "7. Replacement or Exchange",
+        paragraphs: [
+          "Depending on product availability and the nature of the issue, we may offer a replacement or exchange instead of a refund, where appropriate and permitted by applicable law.",
+        ],
+      },
+      {
+        heading: "8. Order Cancellation",
+        paragraphs: [
+          "If you wish to cancel an order, please contact our team as soon as possible.",
+          "Cancellation requests will be reviewed based on the order's processing and dispatch status. Once an order has been dispatched, cancellation may not be possible.",
+          "Any eligible cancellation or refund will be handled in accordance with applicable law.",
+        ],
+      },
+      {
+        heading: "9. Return Shipping Charges",
+        paragraphs: [
+          "If a return is accepted, our team will explain the applicable return shipping arrangements and any charges before the product is sent back.",
+          "Where a product is damaged, defective, or incorrectly supplied, responsibility for return-related costs will be handled in accordance with applicable law.",
+        ],
+      },
+      {
+        heading: "10. Contact Us",
+        paragraphs: [
+          "For returns, refunds, replacements, or order-related assistance, please contact LRK Acupressure Healthcare Systems.",
+        ],
+        bullets: [
+          "Phone / WhatsApp: +91 90325 19502",
+          "Email: acupressurelrk@gmail.com",
+          "Website: https://www.acupressurelrkhealthcare.in",
+          "Store PIN Code: 500001",
+        ],
+        closing: [
+          "We appreciate your trust in LRK Acupressure Healthcare Systems and will do our best to assist you with your concerns.",
         ],
       },
     ],
