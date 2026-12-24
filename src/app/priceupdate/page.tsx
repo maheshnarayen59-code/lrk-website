@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { AdminPriceEditor } from "@/components/AdminPriceEditor";
+import { AdminCatalogueEditor } from "@/components/AdminCatalogueEditor";
 
 export const metadata: Metadata = {
-  title: "Price list editor",
+  title: "Products and prices",
   description:
-    "Private owner screen for updating LRK Acupressure Healthcare Systems product prices.",
+    "Private owner screen for managing LRK Acupressure Healthcare Systems products and prices.",
   robots: {
     index: false,
     follow: false,
@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function PriceUpdatePage() {
-  return <AdminPriceEditor />;
+  return <AdminCatalogueEditor />;
 }

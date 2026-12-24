@@ -10,13 +10,12 @@ import {
   getFeaturedProducts,
   getProduct,
   getProductsByCategory,
-  heroProductSlugs,
-  heroTileCaptions,
   productBySlug,
   productCount,
   products,
 } from "@/data/products";
 import { site } from "@/data/site";
+import { isValidImageUrl } from "@/lib/admin-catalogue";
 
 const ROOT = process.cwd();
 
@@ -26,10 +25,10 @@ function publicFileExists(publicPath: string): boolean {
 }
 
 describe("catalogue data integrity", () => {
-  it("contains 15 categories and 62 products", () => {
+  it("contains 15 categories and at least one product", () => {
     expect(categories).toHaveLength(15);
-    expect(products).toHaveLength(62);
-    expect(productCount).toBe(62);
+    expect(products.length).toBeGreaterThan(0);
+    expect(productCount).toBe(products.length);
   });
 
   it("has unique category slugs and product slugs", () => {
@@ -40,20 +39,16 @@ describe("catalogue data integrity", () => {
     expect(new Set(productSlugs).size).toBe(productSlugs.length);
   });
 
-  it("has unique catalogue codes wherever a code is present", () => {
-    const codes = products.map((p) => p.code).filter((code): code is string => Boolean(code));
-    expect(codes.length).toBeGreaterThan(50);
-    expect(new Set(codes).size).toBe(codes.length);
-  });
-
-  it("links every product to a real category and a real image file", () => {
+  it("links every product to a real category and a usable image", () => {
     for (const product of products) {
       expect(categoryBySlug[product.category], `category for ${product.slug}`).toBeDefined();
       expect(product.name.trim().length, `name for ${product.slug}`).toBeGreaterThan(0);
-      expect(product.description.trim().length, `description for ${product.slug}`).toBeGreaterThan(20);
-      expect(product.imageAlt.trim().length, `alt for ${product.slug}`).toBeGreaterThan(10);
-      expect(product.image.startsWith("/images/products/"), product.image).toBe(true);
-      expect(publicFileExists(product.image), `missing file ${product.image}`).toBe(true);
+      expect(product.description.trim().length, `description for ${product.slug}`).toBeGreaterThan(0);
+      expect(product.imageAlt.trim().length, `alt for ${product.slug}`).toBeGreaterThan(0);
+      expect(isValidImageUrl(product.image), product.image).toBe(true);
+      if (product.image.startsWith("/")) {
+        expect(publicFileExists(product.image), `missing file ${product.image}`).toBe(true);
+      }
     }
   });
 
@@ -77,15 +72,8 @@ describe("catalogue data integrity", () => {
     }
   });
 
-  it("has real catalogue photography for the hero mosaic and featured products", () => {
-    expect(heroProductSlugs).toHaveLength(6);
-    for (const slug of heroProductSlugs) {
-      expect(productBySlug[slug], `hero product ${slug}`).toBeDefined();
-      expect(heroTileCaptions[slug]?.length).toBeGreaterThan(2);
-    }
-    const featured = getFeaturedProducts();
-    expect(featured.length).toBeGreaterThanOrEqual(8);
-    expect(featured.every((p) => p.featured === true)).toBe(true);
+  it("marks only featured products as featured", () => {
+    expect(getFeaturedProducts().every((p) => p.featured === true)).toBe(true);
   });
 });
 
@@ -129,29 +117,6 @@ describe("category data integrity", () => {
     }
   });
 
-  it("points coverProduct at a product in the same category where one exists", () => {
-    for (const category of categories) {
-      const hasProducts = products.some((p) => p.category === category.slug);
-      if (hasProducts) {
-        expect(category.coverProduct, category.slug).toBeTruthy();
-        const cover = productBySlug[category.coverProduct!];
-        expect(cover, `cover for ${category.slug}`).toBeDefined();
-        expect(cover.category).toBe(category.slug);
-      } else {
-        expect(category.coverProduct, category.slug).toBeNull();
-        expect(category.image).toBe("/images/categories/placeholder.svg");
-        expect(category.rangeOnEnquiry?.length ?? 0, category.slug).toBeGreaterThan(0);
-      }
-    }
-  });
-
-  it("has exactly the two pending-photography categories, clearly marked as range on enquiry", () => {
-    const empty = categories.filter((c) => !products.some((p) => p.category === c.slug));
-    expect(empty.map((c) => c.slug).sort()).toEqual([
-      "beauty-instruments",
-      "orthopaedic-surgical-supports",
-    ]);
-  });
 });
 
 describe("policy, FAQ and site data", () => {

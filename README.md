@@ -185,7 +185,7 @@ While `samplePricing` is `true`, `npm test` requires every entry to be discounte
 
 ### Owner price editor (`/priceupdate/`)
 
-The owner signs in at `/priceupdate/` with an email and password, edits MRP / giving price / preview mode and presses **Publish to website**. A server route commits `content/pricing.json` to GitHub and the host rebuilds the site (about 1–3 minutes).
+The owner signs in at `/priceupdate/` with an email and password to add, edit and delete products (name, category, type, MRP, giving price, description, image URL and more) and to switch preview pricing. Changes are staged in the browser; **Publish to website** commits `content/products.json` and `content/pricing.json` together and the host rebuilds the site (about 1–3 minutes). Product records now live in `content/products.json`.
 
 Set these in the hosting project's environment variables (Vercel → Settings → Environment Variables), then redeploy. Never commit real values.
 

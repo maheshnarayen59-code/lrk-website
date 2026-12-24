@@ -35,7 +35,7 @@ export default function ProductsIndexPage() {
             <span className="serif-accent text-gold-300">arranged by category.</span>
           </>
         }
-        description="A complete, scannable directory of the 62 products currently listed online. For search, filters and sorting, open the interactive catalogue."
+        description={`A complete, scannable directory of the ${products.length} products currently listed online. For search, filters and sorting, open the interactive catalogue.`}
         breadcrumbs={[
           { name: "Product Catalogue", href: "/catalogue/" },
           { name: "All Products", href: "/products/" },

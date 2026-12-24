@@ -270,3 +270,66 @@ export async function commitPricingFile(
     commitUrl: typeof data.commit?.html_url === "string" ? data.commit.html_url : null,
   };
 }
+
+async function repoRequest(
+  conn: RepoConnection,
+  path: string,
+  action: "load" | "save",
+  fetchImpl: FetchLike,
+  body?: unknown,
+  method = body ? "POST" : "GET",
+): Promise<Record<string, unknown>> {
+  const url = `${GITHUB_API}/repos/${encodeURIComponent(conn.owner)}/${encodeURIComponent(conn.repo)}/${path}`;
+  const response = await safeFetch(fetchImpl, url, {
+    method,
+    headers: { ...authHeaders(conn.token), "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store",
+  });
+  if (!response.ok) throw errorForStatus(response, action);
+  return (await response.json()) as Record<string, unknown>;
+}
+
+/** Latest commit on the connected branch. */
+export async function fetchHeadSha(
+  conn: RepoConnection,
+  fetchImpl: FetchLike = defaultFetch,
+): Promise<string> {
+  const ref = await repoRequest(conn, `git/ref/heads/${conn.branch}`, "load", fetchImpl);
+  return (ref.object as { sha: string }).sha;
+}
+
+/**
+ * Commit several files at once on top of `parentSha`, so the host rebuilds only
+ * once. Fails with a conflict if the branch has moved since the files were read.
+ */
+export async function commitFiles(
+  conn: RepoConnection,
+  input: { parentSha: string; message: string; files: Record<string, string> },
+  fetchImpl: FetchLike = defaultFetch,
+): Promise<string> {
+  const parent = await repoRequest(conn, `git/commits/${input.parentSha}`, "save", fetchImpl);
+  const tree = await repoRequest(conn, "git/trees", "save", fetchImpl, {
+    base_tree: (parent.tree as { sha: string }).sha,
+    tree: Object.entries(input.files).map(([path, content]) => ({
+      path,
+      mode: "100644",
+      type: "blob",
+      content,
+    })),
+  });
+  const commit = await repoRequest(conn, "git/commits", "save", fetchImpl, {
+    message: input.message,
+    tree: tree.sha,
+    parents: [input.parentSha],
+  });
+  await repoRequest(
+    conn,
+    `git/refs/heads/${conn.branch}`,
+    "save",
+    fetchImpl,
+    { sha: commit.sha, force: false },
+    "PATCH",
+  );
+  return commit.sha as string;
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  commitFiles,
   GitHubError,
   commitPricingFile,
   decodeBase64Utf8,
@@ -280,5 +281,24 @@ describe("commitPricingFile", () => {
         notJson.fetchImpl,
       ),
     ).rejects.toMatchObject({ kind: "unexpected" });
+  });
+});
+
+describe("commitFiles", () => {
+  it("writes all files in one commit and moves the branch without forcing", async () => {
+    const calls: Array<{ url: string; method?: string; body?: string }> = [];
+    const replies = [{ tree: { sha: "base-tree" } }, { sha: "new-tree" }, { sha: "new-commit" }, {}];
+    const sha = await commitFiles(
+      { owner: "o", repo: "r", branch: "main", token: "t" },
+      { parentSha: "parent", message: "m", files: { "a.json": "1", "b.json": "2" } },
+      async (url, init) => {
+        calls.push({ url, method: init?.method, body: init?.body as string });
+        return new Response(JSON.stringify(replies[calls.length - 1]));
+      },
+    );
+    expect(sha).toBe("new-commit");
+    expect(calls.map((call) => call.method)).toEqual(["GET", "POST", "POST", "PATCH"]);
+    expect(JSON.parse(calls[1].body!).tree).toHaveLength(2);
+    expect(JSON.parse(calls[3].body!)).toEqual({ sha: "new-commit", force: false });
   });
 });

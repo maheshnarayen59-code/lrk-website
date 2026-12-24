@@ -11,7 +11,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildMetadata({
   title: "Product Catalogue — Acupressure, Sujok, Magnetic Therapy & Wellness Products",
   description:
-    "Browse the full LRK product catalogue: 62 products across 15 categories including acupressure mats, Sujok rings, magnetic belts, acupuncture needles, TENS stimulators, cupping sets, massagers, charts and books. Check prices and enquire on WhatsApp — single piece or bulk; wholesale and retail in Hyderabad.",
+    `Browse the full LRK product catalogue: ${products.length} products across ${categories.length} categories including acupressure mats, Sujok rings, magnetic belts, acupuncture needles, TENS stimulators, cupping sets, massagers, charts and books. Check prices and enquire on WhatsApp — single piece or bulk; wholesale and retail in Hyderabad.`,
   path: "/catalogue/",
 });
 

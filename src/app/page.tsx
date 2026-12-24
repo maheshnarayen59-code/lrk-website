@@ -52,11 +52,20 @@ const heroTileStyles = [
   "col-span-4 row-span-5 rounded-[1.1rem] sm:rounded-[1.6rem] ring-1 ring-gold-400/40",
 ];
 
-const heroTiles = heroProductSlugs.map((slug) => ({
-  slug,
-  product: productBySlug[slug],
-  caption: heroTileCaptions[slug],
-}));
+// The owner can delete products, so missing hero picks are filled from the rest of the catalogue.
+const heroPicks = heroProductSlugs.flatMap((slug) => productBySlug[slug] ?? []);
+const heroTiles = [
+  ...heroPicks,
+  ...[...getFeaturedProducts(), ...products].filter(
+    (product, index, all) => !heroPicks.includes(product) && all.indexOf(product) === index,
+  ),
+]
+  .slice(0, heroTileStyles.length)
+  .map((product) => ({
+    slug: product.slug,
+    product,
+    caption: heroTileCaptions[product.slug] ?? product.name,
+  }));
 
 const categoryCounts = countProductsByCategory(products, categories);
 
