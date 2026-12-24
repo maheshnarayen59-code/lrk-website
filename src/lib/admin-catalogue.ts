@@ -1,9 +1,11 @@
 /** Validation and conversion shared by the /priceupdate editor and its save route. */
 import type { Product } from "@/data/products";
-import { parseAmountInput } from "@/lib/admin-pricing";
+import { PricingFileError, parseAmountInput } from "@/lib/admin-pricing";
+import { UPLOAD_PREFIX, isValidImageUrl, isPendingUpload } from "@/lib/images";
 import type { ProductPrice } from "@/lib/pricing";
 
 export const PRODUCTS_FILE_PATH = "content/products.json";
+export const CATEGORIES_FILE_PATH = "content/categories.json";
 
 /** Prefix of the temporary slug given to a product that has not been published yet. */
 export const NEW_PREFIX = "new:";
@@ -77,16 +79,26 @@ export function toDraft(product: Product, price: ProductPrice | undefined): Prod
   };
 }
 
-/** An https address, or a path to a picture already on the website. */
-export function isValidImageUrl(value: string): boolean {
-  const url = value.trim();
-  return /^https:\/\/[^\s/]+\.[^\s]+$/.test(url) || /^\/(?!\/)[^\s]+$/.test(url);
+/** A picture shown in the editor that has not been saved to GitHub yet. */
+export type PendingUpload = { data: string; mime: string };
+
+export type UploadMap = Record<string, PendingUpload>;
+
+export type ImageFieldErrors = { image?: string; imageAlt?: string };
+
+/** Replace pending `upload:` placeholders with the real address each picture will have. */
+export function resolveUploads(value: string, uploads: UploadMap): string {
+  if (!value.startsWith(UPLOAD_PREFIX)) return value;
+  const path = value.slice(UPLOAD_PREFIX.length);
+  if (!uploads[path]) throw new PricingFileError("A picked picture is missing. Pick it again.");
+  return path;
 }
 
 export function validateDraft(
   draft: ProductDraft,
   categorySlugs: readonly string[],
   samplePricing: boolean,
+  uploads: UploadMap = {},
 ): DraftErrors {
   const errors: DraftErrors = {};
 
@@ -94,9 +106,18 @@ export function validateDraft(
   if (!categorySlugs.includes(draft.category)) errors.category = "Choose a category.";
   if (!draft.type.trim()) errors.type = "Enter the product type, for example Mats.";
   if (!draft.description.trim()) errors.description = "Enter a description.";
-  if (!draft.image.trim()) errors.image = "Enter the image URL.";
-  else if (!isValidImageUrl(draft.image)) {
-    errors.image = "Use a full https:// address (or a path starting with /).";
+  if (!draft.image.trim()) errors.image = "Upload a photo or paste the image link.";
+  else {
+    const image = draft.image.trim();
+    if (isPendingUpload(image)) {
+      try {
+        resolveUploads(image, uploads);
+      } catch (error) {
+        errors.image = (error as Error).message;
+      }
+    } else if (!isValidImageUrl(image)) {
+      errors.image = "Upload a photo, or use a full https:// link (or a path starting with /).";
+    }
   }
 
   for (const [field, limit] of Object.entries(LIMITS) as Array<[DraftField, number]>) {
@@ -133,7 +154,10 @@ function splitList(value: string, separator: string): string[] {
 }
 
 /** Convert validated drafts into the two stored files, assigning web addresses to new products. */
-export function buildCatalogue(drafts: readonly ProductDraft[]): {
+export function buildCatalogue(
+  drafts: readonly ProductDraft[],
+  uploads: UploadMap = {},
+): {
   products: Product[];
   prices: Record<string, ProductPrice>;
 } {
@@ -159,7 +183,7 @@ export function buildCatalogue(drafts: readonly ProductDraft[]): {
       ...(code && { code }),
       category: draft.category,
       type: draft.type.trim(),
-      image: draft.image.trim(),
+      image: resolveUploads(draft.image.trim(), uploads),
       imageAlt: draft.imageAlt.trim() || draft.name.trim(),
       description: draft.description.trim(),
       ...(details.length > 0 && { details }),
@@ -170,4 +194,91 @@ export function buildCatalogue(drafts: readonly ProductDraft[]): {
   });
 
   return { products, prices };
+}
+
+// ---------------------------------------------------------------- category pictures
+
+/** A category picture chosen in the editor. */
+export type CategoryImageDraft = { slug: string; image: string; imageAlt: string };
+export type CategoryOverrides = Record<string, { image?: string; imageAlt?: string }>;
+
+/**
+ * Check one category picture. Any other fields on the category are left alone.
+ */
+export function validateCategoryImage(
+  draft: Pick<CategoryImageDraft, "image" | "imageAlt">,
+  uploads: UploadMap,
+): ImageFieldErrors {
+  const errors: ImageFieldErrors = {};
+  const image = draft.image.trim();
+  if (!image) errors.image = "Upload a picture or paste its link.";
+  else {
+    let resolved = image;
+    if (isPendingUpload(image)) {
+      try {
+        resolved = resolveUploads(image, uploads);
+      } catch (error) {
+        errors.image = (error as Error).message;
+      }
+    }
+    if (!errors.image && !isValidImageUrl(resolved)) {
+      errors.image = "Use a full https:// link or upload a picture.";
+    }
+  }
+  if (draft.imageAlt.trim().length > 200) errors.imageAlt = "Keep this under 200 characters.";
+  return errors;
+}
+
+/** Category pictures that differ from the built-in pictures, ready to store in content/categories.json. */
+export function buildCategoryOverrides(
+  drafts: readonly CategoryImageDraft[],
+  uploads: UploadMap,
+  builtIn: Record<string, { image: string; imageAlt: string }>,
+): CategoryOverrides {
+  const overrides: CategoryOverrides = {};
+  for (const draft of drafts) {
+    const slug = draft.slug;
+    const base = builtIn[slug];
+    if (!base) continue;
+    const image = resolveUploads(draft.image.trim(), uploads);
+    const imageAlt = draft.imageAlt.trim();
+    if (image !== base.image) {
+      overrides[slug] = imageAlt ? { image, imageAlt } : { image };
+    } else if (imageAlt && imageAlt !== base.imageAlt) {
+      overrides[slug] = { imageAlt };
+    }
+  }
+  return overrides;
+}
+
+/** Read content/categories.json, ignoring entries for categories that no longer exist. */
+export function parseCategoryImagesFile(text: string): CategoryOverrides {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new PricingFileError("content/categories.json is not valid JSON. Fix the file on GitHub and reload.");
+  }
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    throw new PricingFileError("content/categories.json must contain a JSON object.");
+  }
+  const images = (raw as { categoryImages?: unknown }).categoryImages;
+  if (typeof images !== "object" || images === null || Array.isArray(images)) {
+    throw new PricingFileError('content/categories.json needs a "categoryImages" object.');
+  }
+  const overrides: CategoryOverrides = {};
+  for (const [slug, value] of Object.entries(images as Record<string, unknown>)) {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) continue;
+    const { image, imageAlt } = value as { image?: unknown; imageAlt?: unknown };
+    const entry: { image?: string; imageAlt?: string } = {};
+    if (typeof image === "string" && image.trim()) entry.image = image.trim();
+    if (typeof imageAlt === "string" && imageAlt.trim()) entry.imageAlt = imageAlt.trim();
+    if (entry.image || entry.imageAlt) overrides[slug] = entry;
+  }
+  return overrides;
+}
+
+/** Render content/categories.json in a readable layout. */
+export function serializeCategoryImagesFile(overrides: CategoryOverrides): string {
+  return `${JSON.stringify({ categoryImages: overrides }, null, 2)}\n`;
 }

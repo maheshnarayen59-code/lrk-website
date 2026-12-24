@@ -15,7 +15,7 @@ import {
   products,
 } from "@/data/products";
 import { site } from "@/data/site";
-import { isValidImageUrl } from "@/lib/admin-catalogue";
+import { isValidImageUrl } from "@/lib/images";
 
 const ROOT = process.cwd();
 

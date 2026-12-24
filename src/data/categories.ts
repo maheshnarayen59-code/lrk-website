@@ -1,3 +1,5 @@
+import categoryImagesFile from "../../content/categories.json";
+
 export type CategoryIconName =
   | "hand"
   | "sujok"
@@ -23,8 +25,10 @@ export type Category = {
   /** One-line factual summary, no medical claims. */
   summary: string;
   description: string;
-  /** Image path under /public. */
+  /** Image path under /public, or an https:// address. */
   image: string;
+  /** Optional description of the category image. */
+  imageAlt?: string;
   /** Product slug whose photo is used, or null for the neutral placeholder. */
   coverProduct: string | null;
   icon: CategoryIconName;
@@ -34,7 +38,7 @@ export type Category = {
   rangeOnEnquiry?: string[];
 };
 
-export const categories: Category[] = [
+const baseCategories: Category[] = [
   {
     slug: "acupressure-instruments",
     name: "Acupressure Instruments",
@@ -231,6 +235,25 @@ export const categories: Category[] = [
     subgroups: ["Sujok books", "Magnetic therapy books", "Instrument reference books"],
   },
 ];
+
+/** The website's own category pictures, before the owner's changes in content/categories.json. */
+export const builtInCategories: Category[] = baseCategories;
+
+/** Category pictures changed by the owner at /priceupdate/ (content/categories.json). */
+type CategoryImageOverride = { image?: string; imageAlt?: string };
+const categoryImages =
+  (categoryImagesFile as unknown as { categoryImages?: Record<string, CategoryImageOverride> })
+    .categoryImages ?? {};
+
+export const categories: Category[] = baseCategories.map((category) => {
+  const override = categoryImages[category.slug];
+  if (!override) return category;
+  return {
+    ...category,
+    ...(override.image ? { image: override.image } : {}),
+    ...(override.imageAlt ? { imageAlt: override.imageAlt } : {}),
+  };
+});
 
 export const categoryBySlug: Record<string, Category> = Object.fromEntries(
   categories.map((c) => [c.slug, c]),

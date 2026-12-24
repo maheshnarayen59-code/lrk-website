@@ -142,8 +142,8 @@ function errorForStatus(response: Response, action: "load" | "save"): GitHubErro
     return new GitHubError(
       "not_found",
       action === "load"
-        ? "Repository, branch or content/pricing.json was not found — or the token cannot access it. Check owner/repo, the branch name and the token’s repository access."
-        : "GitHub could not find the repository, branch or content/pricing.json. Check the repository details and token permissions.",
+        ? "Repository, branch or catalogue files were not found — or the token cannot access it. Check owner/repo, the branch name and the token’s repository access."
+        : "GitHub could not find the repository, branch or catalogue files. Check the repository details and token permissions.",
       status,
     );
   }
@@ -290,6 +290,22 @@ async function repoRequest(
   return (await response.json()) as Record<string, unknown>;
 }
 
+/** Whether a file already exists in the repository. */
+export async function fileExists(
+  conn: RepoConnection,
+  path: string,
+  fetchImpl: FetchLike = defaultFetch,
+): Promise<boolean> {
+  const response = await safeFetch(fetchImpl, contentsUrl(conn, path), {
+    method: "GET",
+    headers: authHeaders(conn.token),
+    cache: "no-store",
+  });
+  if (response.status === 404) return false;
+  if (!response.ok) throw errorForStatus(response, "save");
+  return true;
+}
+
 /** Latest commit on the connected branch. */
 export async function fetchHeadSha(
   conn: RepoConnection,
@@ -305,7 +321,12 @@ export async function fetchHeadSha(
  */
 export async function commitFiles(
   conn: RepoConnection,
-  input: { parentSha: string; message: string; files: Record<string, string> },
+  input: {
+    parentSha: string;
+    message: string;
+    /** Text files, or binary files as base64. */
+    files: Record<string, string | { base64: string }>;
+  },
   fetchImpl: FetchLike = defaultFetch,
 ): Promise<string> {
   const parent = await repoRequest(conn, `git/commits/${input.parentSha}`, "save", fetchImpl);
@@ -315,7 +336,7 @@ export async function commitFiles(
       path,
       mode: "100644",
       type: "blob",
-      content,
+      content: typeof content === "string" ? content : content.base64,
     })),
   });
   const commit = await repoRequest(conn, "git/commits", "save", fetchImpl, {

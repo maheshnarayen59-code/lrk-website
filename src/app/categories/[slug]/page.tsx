@@ -89,9 +89,10 @@ export default async function CategoryPage({ params }: PageProps) {
               <Image
                 src={category.image}
                 alt={
-                  category.coverProduct
+                  category.imageAlt ??
+                  (category.coverProduct
                     ? `${category.name} product photograph from the LRK catalogue`
-                    : `${category.name}: product image to be added`
+                    : `${category.name}: product image to be added`)
                 }
                 fill
                 unoptimized
@@ -216,7 +217,7 @@ export default async function CategoryPage({ params }: PageProps) {
                   <div className="media-frame relative aspect-[16/9] max-h-[22rem] w-full">
                     <Image
                       src={category.image}
-                      alt={`${category.name}: product image to be added`}
+                      alt={category.imageAlt ?? `${category.name}: product image to be added`}
                       fill
                       unoptimized
                       sizes="(min-width:1024px) 66vw, 100vw"

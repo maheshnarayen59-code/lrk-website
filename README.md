@@ -101,6 +101,9 @@ src/
     policies.ts                5 pending policies + pending notice text
   lib/
     admin-pricing.ts           Price-file parsing, validation, serialisation and commit messages
+    admin-catalogue.ts         Product/category-picture validation and save-file building for /priceupdate/
+    images.ts                  Shared picture address rules and upload paths
+    image-upload.ts            Browser-side photo shrinking before upload
     github-contents.ts         Minimal GitHub Contents API client for /priceupdate/
     catalogue.ts               Pure search / filter / sort / grouping logic
     pricing.ts                 INR formatting, price validation, MRP/price/discount breakdown
@@ -112,6 +115,8 @@ src/
   app/**/*.test.ts, src/**/*.test.ts   Vitest suites
 content/
   pricing.json                 Owner-editable price list (samplePricing flag + 62 MRP/giving prices)
+  products.json                Editable product records (no price/stock/rating fields)
+  categories.json              Owner's category picture overrides (merged with built-in photos)
 scripts/
   prepare-assets.py            Optional asset pipeline (catalogue PDF/photos → WebP/PNG/ICO)
   serve-export.mjs             Zero-dependency static preview server for out/
@@ -183,9 +188,21 @@ To add a product: add its record, add a matching entry in `content/pricing.json`
 
 While `samplePricing` is `true`, `npm test` requires every entry to be discounted (`price < mrp`) so the whole discount layout stays previewed; once it is `false`, entries may be discounted or at MRP.
 
-### Owner price editor (`/priceupdate/`)
+### Owner editor (`/priceupdate/`)
 
-The owner signs in at `/priceupdate/` with an email and password to add, edit and delete products (name, category, type, MRP, giving price, description, image URL and more) and to switch preview pricing. Changes are staged in the browser; **Publish to website** commits `content/products.json` and `content/pricing.json` together and the host rebuilds the site (about 1–3 minutes). Product records now live in `content/products.json`.
+The owner signs in at `/priceupdate/` with an email and password to add, edit and delete products (name, category, type, MRP, giving price, description, onward fields), change **product photos and category pictures**, and switch preview pricing. Changes are staged in the browser; **Publish to website** commits the changed JSON files and any new photos together and the host rebuilds the site (about 1–3 minutes).
+
+**Change a product photo:** open a product in the list, choose **Upload photo** (or **Change photo**) on the right and pick a photo from the phone/computer — or paste a direct `https://` image link in **Picture link**. The new photo previews immediately and is marked "New photo" until you press **Publish to website**.
+
+**Change a category picture:** open the **Category pictures** panel (above the product search), find the category, choose **Upload photo**, and press **Publish to website**. You can also add an optional picture description, paste a picture link, or click **Undo**. Category pictures appear on the home page category cards and the category pages.
+
+How photos are stored and kept:
+
+- Photos picked in the browser are shrunk automatically (WebP/JPEG, up to about 1280 px, normally under 200 KB) before upload, so phone camera photos work without any manual resizing.
+- New photos are committed into the repository in the same publish commit: products in `public/images/products/` and categories in `public/images/categories/`, each with a unique filename. Older photo files are never deleted, so previously published links stay permanent and harmless.
+- Product changes are stored in `content/products.json`, prices in `content/pricing.json`, and category picture overrides in `content/categories.json` (only categories that differ from the built-in photos in `src/data/categories.ts` are listed there).
+- Accepted upload types: JPG, PNG, WebP, GIF, AVIF up to 1.5 MB after shrinking. If many photos are picked for one publish, the editor asks you to publish in a few batches to stay under the host's request-size limit (about 4 MB per publish).
+- A newly uploaded photo only goes live when you publish; **Discard**, **Reload** or **Sign out** before publishing drops unpublished changes. Picking a photo again before publishing gives it a fresh file name.
 
 Set these in the hosting project's environment variables (Vercel → Settings → Environment Variables), then redeploy. Never commit real values.
 

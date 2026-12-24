@@ -6,6 +6,8 @@ import {
   CheckCircle2,
   ChevronDown,
   ImageOff,
+  ImagePlus,
+  Images,
   Loader2,
   LogOut,
   Plus,
@@ -15,18 +17,26 @@ import {
   ShieldCheck,
   Trash2,
 } from "lucide-react";
-import { categories, categoryBySlug } from "@/data/categories";
+import { builtInCategories, categories } from "@/data/categories";
+import type { Category } from "@/data/categories";
 import type { Product } from "@/data/products";
 import {
   NEW_PREFIX,
   emptyDraft,
   toDraft,
+  validateCategoryImage,
   validateDraft,
+  type CategoryImageDraft,
+  type CategoryOverrides,
   type DraftErrors,
   type DraftField,
+  type ImageFieldErrors,
   type ProductDraft,
+  type UploadMap,
 } from "@/lib/admin-catalogue";
 import { MAX_PRICE_DIGITS, parseAmountInput } from "@/lib/admin-pricing";
+import { prepareImageFile } from "@/lib/image-upload";
+import { UPLOAD_PREFIX, isPendingUpload, uploadPath, type UploadKind } from "@/lib/images";
 import { getPriceBreakdown, type ProductPrice } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +45,7 @@ type CatalogueResponse = {
   samplePricing: boolean;
   products: Product[];
   prices: Record<string, ProductPrice>;
+  categoryImages?: CategoryOverrides;
 };
 
 type EditorSession = {
@@ -43,11 +54,17 @@ type EditorSession = {
   items: ProductDraft[];
   baseSample: boolean;
   samplePricing: boolean;
+  categoryBaseline: CategoryImageDraft[];
+  categoryImages: CategoryImageDraft[];
+  uploads: UploadMap;
 };
 
-type Busy = "connect" | "reload" | "publish" | null;
+type Busy = "connect" | "reload" | "publish" | "image" | null;
 
 const categorySlugs = categories.map((category) => category.slug);
+const builtInBySlug = new Map(builtInCategories.map((category) => [category.slug, category]));
+/** Stay under the host's request size limit when several new photos go in one publish. */
+const MAX_PUBLISH_BYTES = 4_000_000;
 
 class ApiError extends Error {
   constructor(
@@ -77,21 +94,45 @@ function describeError(error: unknown): string {
   return error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
 }
 
+/** The category pictures as the site last loaded them (saved overrides applied to built-in photos). */
+function categoryDraftsFrom(overrides: CategoryOverrides): CategoryImageDraft[] {
+  return builtInCategories.map((category) => {
+    const override = overrides[category.slug];
+    return {
+      slug: category.slug,
+      image: override?.image ?? category.image,
+      imageAlt: override?.imageAlt ?? category.imageAlt ?? "",
+    };
+  });
+}
+
 function toSession(response: CatalogueResponse): EditorSession {
   const baseline = response.products.map((product) =>
     toDraft(product, response.prices[product.slug]),
   );
+  const categoryBaseline = categoryDraftsFrom(response.categoryImages ?? {});
   return {
     sha: response.sha,
     baseline,
     items: baseline,
     baseSample: response.samplePricing,
     samplePricing: response.samplePricing,
+    categoryBaseline,
+    categoryImages: categoryBaseline,
+    uploads: {},
   };
 }
 
 function sameDraft(a: ProductDraft, b: ProductDraft): boolean {
   return (Object.keys(a) as Array<keyof ProductDraft>).every((key) => a[key] === b[key]);
+}
+
+/** Show a newly picked photo straight away, before it is published. */
+function previewSrc(value: string, uploads: UploadMap): string {
+  const image = value.trim();
+  if (!isPendingUpload(image)) return image;
+  const upload = uploads[image.slice(UPLOAD_PREFIX.length)];
+  return upload ? `data:${upload.mime};base64,${upload.data}` : "";
 }
 
 function Alert({ children }: { children: React.ReactNode }) {
@@ -117,7 +158,7 @@ function ImagePreview({ src, className }: { src: string; className?: string }) {
       )}
     >
       {src && !failed ? (
-        // eslint-disable-next-line @next/next/no-img-element -- previews any address the owner types
+        // eslint-disable-next-line @next/next/no-img-element -- previews any address the owner types or picks
         <img
           src={src}
           alt=""
@@ -128,10 +169,52 @@ function ImagePreview({ src, className }: { src: string; className?: string }) {
       ) : (
         <span className="flex flex-col items-center gap-1 p-1 text-center text-[0.7rem] text-ink-400">
           <ImageOff className="h-5 w-5" aria-hidden="true" />
-          {className?.includes("aspect-square") && (failed ? "Image could not load" : "No image yet")}
+          {className?.includes("aspect-") && (failed ? "Image could not load" : "No image yet")}
         </span>
       )}
     </span>
+  );
+}
+
+function PhotoButton({
+  label,
+  busy,
+  disabled,
+  onPick,
+  className,
+}: {
+  label: string;
+  busy: boolean;
+  disabled: boolean;
+  onPick: (file: File) => void;
+  className?: string;
+}) {
+  return (
+    <label
+      className={cn(
+        "btn btn-outline-dark btn-sm cursor-pointer",
+        disabled && "pointer-events-none opacity-60",
+        className,
+      )}
+    >
+      {busy ? (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+      ) : (
+        <ImagePlus className="h-4 w-4" aria-hidden="true" />
+      )}
+      {label}
+      <input
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        disabled={disabled}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) onPick(file);
+        }}
+      />
+    </label>
   );
 }
 
@@ -174,19 +257,29 @@ function ProductPanel({
   errors,
   open,
   status,
+  previewSrc,
+  pendingImage,
+  photoBusy,
+  photoDisabled,
   onToggle,
   onChange,
   onDelete,
   onUndo,
+  onPickImage,
 }: {
   item: ProductDraft;
   errors: DraftErrors;
   open: boolean;
   status: "new" | "edited" | null;
+  previewSrc: string;
+  pendingImage: boolean;
+  photoBusy: boolean;
+  photoDisabled: boolean;
   onToggle: () => void;
   onChange: (patch: Partial<ProductDraft>) => void;
   onDelete: () => void;
   onUndo: () => void;
+  onPickImage: (file: File) => void;
 }) {
   const id = `product-${item.slug.replace(":", "-")}`;
   const mrp = parseAmountInput(item.mrp);
@@ -244,14 +337,14 @@ function ProductPanel({
         aria-expanded={open}
         className="flex w-full items-center gap-3.5 px-3.5 py-3 text-left transition-colors hover:bg-ivory-50 sm:px-5"
       >
-        <ImagePreview key={item.image} src={item.image.trim()} className="h-16 w-16" />
+        <ImagePreview key={previewSrc} src={previewSrc} className="h-16 w-16" />
         <span className="min-w-0 flex-1">
           <span className="block font-display text-[0.95rem] font-bold leading-snug text-forest-900">
             {item.name || "New product"}
           </span>
           <span className="mt-0.5 block text-[0.76rem] text-ink-500">
             {item.code ? `Code ${item.code} · ` : ""}
-            {categoryBySlug[item.category]?.name ?? "No category"}
+            {categoryBySlugName(item.category)}
           </span>
           <span className="mt-1 flex flex-wrap items-center gap-2 text-[0.8rem]">
             {breakdown ? (
@@ -272,6 +365,11 @@ function ProductPanel({
             {status && (
               <span className="rounded-full border border-gold-500/60 bg-gold-100 px-2 py-0.5 text-[0.62rem] font-extrabold uppercase tracking-[0.1em] text-gold-700">
                 {status === "new" ? "New" : "Edited"}
+              </span>
+            )}
+            {pendingImage && (
+              <span className="rounded-full border border-emerald-800/30 bg-sage-50 px-2 py-0.5 text-[0.62rem] font-extrabold uppercase tracking-[0.1em] text-emerald-800">
+                New photo
               </span>
             )}
             {hasErrors && status && (
@@ -329,13 +427,30 @@ function ProductPanel({
             </Field>
             <Field
               id={`${id}-image`}
-              label="Image URL"
+              label="Picture link"
               required
               error={errors.image}
-              hint="Paste the picture’s direct https:// address."
+              hint={
+                pendingImage
+                  ? "A new photo is selected. It is saved when you publish."
+                  : "Upload a photo on the right, or paste a direct https:// link."
+              }
               className="sm:col-span-2"
             >
-              {input("image", { inputMode: "url", placeholder: "https://…" })}
+              {pendingImage ? (
+                <input
+                  id={`${id}-image`}
+                  type="text"
+                  autoComplete="off"
+                  className="field-input"
+                  value=""
+                  aria-invalid={errors.image ? "true" : undefined}
+                  placeholder="New photo selected — or paste a link to replace it"
+                  onChange={(event) => onChange({ image: event.target.value })}
+                />
+              ) : (
+                input("image", { inputMode: "url", placeholder: "https://…" })
+              )}
             </Field>
             <Field id={`${id}-imageAlt`} label="Image description" error={errors.imageAlt} hint="Left blank, the product name is used.">
               {input("imageAlt")}
@@ -362,10 +477,22 @@ function ProductPanel({
 
           <aside className="order-first space-y-3 lg:order-none">
             <ImagePreview
-              key={item.image}
-              src={item.image.trim()}
+              key={previewSrc}
+              src={previewSrc}
               className="mx-auto aspect-square w-full max-w-44 lg:max-w-64"
             />
+            <PhotoButton
+              label={pendingImage ? "Change new photo" : item.image.trim() ? "Change photo" : "Upload photo"}
+              busy={photoBusy}
+              disabled={photoDisabled}
+              onPick={onPickImage}
+              className="w-full justify-center"
+            />
+            {pendingImage && (
+              <p className="text-center text-[0.72rem] font-semibold leading-snug text-emerald-800">
+                New photo — saved when you publish
+              </p>
+            )}
             <div className="rounded-2xl border border-line bg-ivory-50 px-4 py-3 text-center">
               <p className="text-[0.64rem] font-extrabold uppercase tracking-[0.16em] text-ink-500">
                 Discount preview
@@ -408,6 +535,117 @@ function ProductPanel({
   );
 }
 
+function categoryBySlugName(slug: string): string {
+  return builtInBySlug.get(slug)?.name ?? "No category";
+}
+
+function CategoryPicturePanel({
+  category,
+  draft,
+  errors,
+  previewSrc,
+  pendingImage,
+  changed,
+  photoBusy,
+  photoDisabled,
+  onChange,
+  onPickImage,
+  onUndo,
+}: {
+  category: Category;
+  draft: CategoryImageDraft;
+  errors: ImageFieldErrors;
+  previewSrc: string;
+  pendingImage: boolean;
+  changed: boolean;
+  photoBusy: boolean;
+  photoDisabled: boolean;
+  onChange: (patch: Partial<CategoryImageDraft>) => void;
+  onPickImage: (file: File) => void;
+  onUndo: () => void;
+}) {
+  const id = `category-${category.slug}`;
+  return (
+    <li id={id} className="flex scroll-mt-28 flex-col gap-3 rounded-2xl border border-line bg-card p-3.5 sm:flex-row">
+      <ImagePreview
+        key={previewSrc}
+        src={previewSrc}
+        className="aspect-[4/3] w-full shrink-0 sm:w-32"
+      />
+      <div className="min-w-0 flex-1 space-y-2.5">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <h3 className="font-display text-[0.95rem] font-bold leading-snug text-forest-900">
+            {category.name}
+          </h3>
+          {changed && (
+            <span className="rounded-full border border-gold-500/60 bg-gold-100 px-2 py-0.5 text-[0.62rem] font-extrabold uppercase tracking-[0.1em] text-gold-700">
+              Not published
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <PhotoButton
+            label={pendingImage ? "Change new photo" : "Upload photo"}
+            busy={photoBusy}
+            disabled={photoDisabled}
+            onPick={onPickImage}
+          />
+          {changed && (
+            <button type="button" onClick={onUndo} className="btn btn-outline-dark btn-sm">
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Undo
+            </button>
+          )}
+        </div>
+        {pendingImage && (
+          <p className="text-[0.76rem] font-semibold leading-snug text-emerald-800">
+            New photo selected — it is saved when you publish.
+          </p>
+        )}
+        {errors.image && (
+          <p className="field-error">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {errors.image}
+          </p>
+        )}
+        <Field
+          id={`${id}-alt`}
+          label="Picture description (optional)"
+          error={errors.imageAlt}
+          hint="Left blank, the website uses its standard description."
+        >
+          <input
+            id={`${id}-alt`}
+            type="text"
+            autoComplete="off"
+            className="field-input"
+            value={draft.imageAlt}
+            aria-invalid={errors.imageAlt ? "true" : undefined}
+            onChange={(event) => onChange({ imageAlt: event.target.value })}
+          />
+        </Field>
+        <details>
+          <summary className="cursor-pointer text-[0.78rem] font-semibold text-ink-500 hover:text-forest-900">
+            Or paste a picture link
+          </summary>
+          <input
+            type="text"
+            autoComplete="off"
+            inputMode="url"
+            aria-label={`${category.name} picture link`}
+            className="field-input mt-2"
+            value={pendingImage ? "" : draft.image}
+            placeholder={
+              pendingImage ? "New photo selected — type a link to replace it" : "https://…"
+            }
+            onChange={(event) => onChange({ image: event.target.value })}
+          />
+        </details>
+      </div>
+    </li>
+  );
+}
+
 export function AdminCatalogueEditor() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -422,26 +660,48 @@ export function AdminCatalogueEditor() {
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const [categoryPanelOpen, setCategoryPanelOpen] = useState(false);
   const [newCount, setNewCount] = useState(0);
 
   const items = session?.items ?? [];
+  const categoryDrafts = session?.categoryImages ?? [];
+  const uploads = session?.uploads ?? {};
   const baselineBySlug = new Map(session?.baseline.map((item) => [item.slug, item]));
   const errorsBySlug = new Map(
-    items.map((item) => [item.slug, validateDraft(item, categorySlugs, session!.samplePricing)]),
+    items.map((item) => [
+      item.slug,
+      validateDraft(item, categorySlugs, session!.samplePricing, uploads),
+    ]),
   );
   const statusOf = (item: ProductDraft) => {
     const base = baselineBySlug.get(item.slug);
     if (!base) return "new" as const;
     return sameDraft(base, item) ? null : ("edited" as const);
   };
+  const categoryBaselineBySlug = new Map(
+    session?.categoryBaseline.map((item) => [item.slug, item]),
+  );
+  const categoryErrorsBySlug = new Map(
+    categoryDrafts.map((item) => [item.slug, validateCategoryImage(item, uploads)]),
+  );
+  const categoryStatusOf = (item: CategoryImageDraft) => {
+    const base = categoryBaselineBySlug.get(item.slug);
+    return !!base && (base.image !== item.image.trim() || base.imageAlt !== item.imageAlt.trim());
+  };
+  const changedCategories = categoryDrafts.filter(categoryStatusOf);
+  const categoryChanges = changedCategories.length;
+
   const added = items.filter((item) => statusOf(item) === "new").length;
   const edited = items.filter((item) => statusOf(item) === "edited").length;
   const deleted = session
     ? session.baseline.filter((base) => !items.some((item) => item.slug === base.slug)).length
     : 0;
   const modeChanged = session ? session.samplePricing !== session.baseSample : false;
-  const dirty = added + edited + deleted > 0 || modeChanged;
+  const dirty = added + edited + deleted > 0 || categoryChanges > 0 || modeChanged;
   const invalid = items.filter((item) => Object.keys(errorsBySlug.get(item.slug)!).length > 0);
+  const invalidCategories = categoryDrafts.filter(
+    (item) => Object.keys(categoryErrorsBySlug.get(item.slug)!).length > 0,
+  );
 
   const needle = query.trim().toLowerCase();
   const visible = items.filter(
@@ -506,6 +766,25 @@ export function AdminCatalogueEditor() {
     change({ items: items.map((item) => (item.slug === slug ? { ...item, ...patch } : item)) });
   }
 
+  function updateCategory(slug: string, patch: Partial<CategoryImageDraft>) {
+    setSession(
+      (current) =>
+        current && {
+          ...current,
+          categoryImages: current.categoryImages.map((item) =>
+            item.slug === slug ? { ...item, ...patch } : item,
+          ),
+        },
+    );
+    setPublished(false);
+    setActionError(null);
+  }
+
+  function undoCategory(slug: string) {
+    const base = categoryBaselineBySlug.get(slug);
+    if (base) updateCategory(slug, { image: base.image, imageAlt: base.imageAlt });
+  }
+
   function deleteProduct(target: ProductDraft) {
     const name = target.name || "this new product";
     if (!window.confirm(`Delete ${name}? It leaves the website when you publish.`)) return;
@@ -519,6 +798,51 @@ export function AdminCatalogueEditor() {
     } else {
       setActionError(describeError(error));
     }
+  }
+
+  async function handleImagePick(kind: UploadKind, file: File, apply: (value: string) => void) {
+    if (busy) return;
+    setBusy("image");
+    setActionError(null);
+    try {
+      const prepared = await prepareImageFile(file);
+      const path = uploadPath(kind, prepared.extension);
+      const value = `${UPLOAD_PREFIX}${path}`;
+      setSession(
+        (current) =>
+          current && {
+            ...current,
+            uploads: {
+              ...current.uploads,
+              [path]: { data: prepared.base64, mime: prepared.mime },
+            },
+          },
+      );
+      apply(value);
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : "Could not prepare that photo. Try another one.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /** Only photos still used by a draft are sent with a publish. */
+  function referencedUploads(current: EditorSession): UploadMap {
+    const refs = new Set<string>();
+    const add = (value: string) => {
+      const image = value.trim();
+      if (isPendingUpload(image)) refs.add(image.slice(UPLOAD_PREFIX.length));
+    };
+    current.items.forEach((item) => add(item.image));
+    current.categoryImages.forEach((item) => add(item.image));
+    const result: UploadMap = {};
+    for (const path of refs) {
+      const upload = current.uploads[path];
+      if (upload) result[path] = upload;
+    }
+    return result;
   }
 
   async function handleConnect(event: React.FormEvent<HTMLFormElement>) {
@@ -568,14 +892,39 @@ export function AdminCatalogueEditor() {
       );
       return;
     }
+    if (invalidCategories.length > 0) {
+      const draft = invalidCategories[0];
+      setCategoryPanelOpen(true);
+      setActionError(
+        `${builtInBySlug.get(draft.slug)?.name ?? "Category"}: ${Object.values(
+          categoryErrorsBySlug.get(draft.slug)!,
+        )[0]}`,
+      );
+      requestAnimationFrame(() =>
+        document.getElementById(`category-${draft.slug}`)?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        }),
+      );
+      return;
+    }
     setBusy("publish");
     setActionError(null);
     try {
-      const result = await callApi<CatalogueResponse>("/api/admin/pricing/", "PUT", {
+      const payload = {
         sha: session.sha,
         samplePricing: session.samplePricing,
         products: session.items,
-      });
+        categories: session.categoryImages,
+        uploads: referencedUploads(session),
+      };
+      if (new TextEncoder().encode(JSON.stringify(payload)).length > MAX_PUBLISH_BYTES) {
+        setActionError(
+          "The selected photos are too large to publish together. Publish a few first, then add the rest.",
+        );
+        return;
+      }
+      const result = await callApi<CatalogueResponse>("/api/admin/pricing/", "PUT", payload);
       setSession(toSession(result));
       setOpen(new Set());
       setPublished(true);
@@ -596,6 +945,8 @@ export function AdminCatalogueEditor() {
     setActionError(null);
     setConnectError(null);
     setPublished(false);
+    setOpen(new Set());
+    setCategoryPanelOpen(false);
   }
 
   if (!session) {
@@ -605,7 +956,7 @@ export function AdminCatalogueEditor() {
           <div className="card-surface mx-auto max-w-md p-6 sm:p-8">
             <p className="eyebrow eyebrow-plain text-[0.64rem]">Private owner area</p>
             <h1 className="mt-2 font-display text-[1.6rem] font-bold tracking-[-0.025em] text-forest-900">
-              Manage products and prices
+              Manage products, prices and pictures
             </h1>
             <form onSubmit={handleConnect} noValidate className="mt-6 space-y-5">
               <Field id="admin-email" label="Email" required>
@@ -664,6 +1015,8 @@ export function AdminCatalogueEditor() {
     added && `${added} new`,
     edited && `${edited} edited`,
     deleted && `${deleted} deleted`,
+    categoryChanges &&
+      `${categoryChanges} category picture${categoryChanges === 1 ? "" : "s"} changed`,
     modeChanged && "preview mode changed",
   ]
     .filter(Boolean)
@@ -676,10 +1029,11 @@ export function AdminCatalogueEditor() {
           <div>
             <p className="eyebrow eyebrow-plain text-[0.64rem]">Private owner area</p>
             <h1 className="mt-1.5 font-display text-[1.8rem] font-bold tracking-[-0.03em] text-forest-900">
-              Products &amp; prices
+              Products, prices &amp; pictures
             </h1>
             <p className="mt-1 text-[0.86rem] text-ink-600">
-              {items.length} products. Changes go live only when you publish.
+              {items.length} products. Open a product to change its photo, details or price. Changes
+              go live only when you publish.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -698,6 +1052,12 @@ export function AdminCatalogueEditor() {
           </div>
         </div>
 
+        {actionError && (
+          <div className="mt-4">
+            <Alert>{actionError}</Alert>
+          </div>
+        )}
+
         <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border border-gold-400/60 bg-gold-100/40 px-4 py-3.5">
           <input
             type="checkbox"
@@ -714,6 +1074,71 @@ export function AdminCatalogueEditor() {
               : "Prices are shown to customers and search engines as final."}
           </span>
         </label>
+
+        <section
+          id="category-pictures"
+          className="mt-4 scroll-mt-28 overflow-hidden rounded-[1.4rem] border border-line bg-card shadow-card"
+        >
+          <button
+            type="button"
+            onClick={() => setCategoryPanelOpen((value) => !value)}
+            aria-expanded={categoryPanelOpen}
+            aria-controls="category-picture-list"
+            className="flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-ivory-50 sm:px-5"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-700">
+              <Images className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-[1rem] font-bold text-forest-900">
+                Category pictures
+              </span>
+              <span className="mt-0.5 block text-[0.8rem] leading-snug text-ink-500">
+                {categoryChanges > 0
+                  ? `${categoryChanges} changed — publish to update the website.`
+                  : "Shown on the home page and category pages. Upload a new photo for any category."}
+              </span>
+            </span>
+            <ChevronDown
+              className={cn(
+                "h-5 w-5 shrink-0 text-ink-500 transition-transform",
+                categoryPanelOpen && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
+          </button>
+          {categoryPanelOpen && (
+            <ul
+              id="category-picture-list"
+              className="grid gap-3 border-t border-line p-4 sm:grid-cols-2 xl:grid-cols-3"
+            >
+              {categoryDrafts.map((draft) => {
+                const category = builtInBySlug.get(draft.slug);
+                if (!category) return null;
+                return (
+                  <CategoryPicturePanel
+                    key={draft.slug}
+                    category={category}
+                    draft={draft}
+                    errors={categoryErrorsBySlug.get(draft.slug) ?? {}}
+                    previewSrc={previewSrc(draft.image, uploads)}
+                    pendingImage={isPendingUpload(draft.image.trim())}
+                    changed={categoryStatusOf(draft)}
+                    photoBusy={busy === "image"}
+                    photoDisabled={busy !== null}
+                    onChange={(patch) => updateCategory(draft.slug, patch)}
+                    onPickImage={(file) =>
+                      void handleImagePick("categories", file, (value) =>
+                        updateCategory(draft.slug, { image: value }),
+                      )
+                    }
+                    onUndo={() => undoCategory(draft.slug)}
+                  />
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_auto]">
           <div className="relative">
@@ -759,10 +1184,17 @@ export function AdminCatalogueEditor() {
               errors={errorsBySlug.get(item.slug)!}
               open={open.has(item.slug)}
               status={statusOf(item)}
+              previewSrc={previewSrc(item.image, uploads)}
+              pendingImage={isPendingUpload(item.image.trim())}
+              photoBusy={busy === "image"}
+              photoDisabled={busy !== null}
               onToggle={() => toggle(item.slug)}
               onChange={(patch) => updateProduct(item.slug, patch)}
               onDelete={() => deleteProduct(item)}
               onUndo={() => updateProduct(item.slug, baselineBySlug.get(item.slug)!)}
+              onPickImage={(file) =>
+                void handleImagePick("products", file, (value) => updateProduct(item.slug, { image: value }))
+              }
             />
           ))}
         </ul>
@@ -770,9 +1202,8 @@ export function AdminCatalogueEditor() {
           <p className="py-12 text-center text-[0.9rem] text-ink-600">No products match.</p>
         )}
 
-        {(dirty || published || actionError) && (
+        {(dirty || published) && (
           <div className="sticky bottom-3 z-30 mt-5 space-y-3 rounded-[1.4rem] border border-gold-400 bg-card p-4 shadow-card">
-            {actionError && <Alert>{actionError}</Alert>}
             {published && (
               <p role="status" className="flex items-center gap-2 text-[0.88rem] font-semibold text-forest-900">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
@@ -788,6 +1219,12 @@ export function AdminCatalogueEditor() {
                       {invalid.length} {invalid.length === 1 ? "product needs" : "products need"} attention
                     </span>
                   )}
+                  {invalidCategories.length > 0 && (
+                    <span className="block text-danger">
+                      {invalidCategories.length} category picture
+                      {invalidCategories.length === 1 ? " needs" : "s need"} attention
+                    </span>
+                  )}
                 </p>
                 <div className="flex flex-wrap gap-2.5">
                   <button
@@ -795,7 +1232,12 @@ export function AdminCatalogueEditor() {
                     disabled={busy !== null}
                     onClick={() => {
                       if (window.confirm("Discard all unpublished changes?")) {
-                        change({ items: session.baseline, samplePricing: session.baseSample });
+                        change({
+                          items: session.baseline,
+                          samplePricing: session.baseSample,
+                          categoryImages: session.categoryBaseline,
+                          uploads: {},
+                        });
                       }
                     }}
                     className="btn btn-outline-dark btn-sm"

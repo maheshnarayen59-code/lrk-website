@@ -6,6 +6,7 @@ import {
   decodeBase64Utf8,
   encodeBase64Utf8,
   fetchPricingFile,
+  fileExists,
   isValidBranchName,
   parseRepoInput,
   type FetchLike,
@@ -300,5 +301,56 @@ describe("commitFiles", () => {
     expect(calls.map((call) => call.method)).toEqual(["GET", "POST", "POST", "PATCH"]);
     expect(JSON.parse(calls[1].body!).tree).toHaveLength(2);
     expect(JSON.parse(calls[3].body!)).toEqual({ sha: "new-commit", force: false });
+  });
+
+  it("writes binary files as base64 blobs in the same commit", async () => {
+    const calls: Array<{ url: string; method?: string; body?: string }> = [];
+    const replies = [{ tree: { sha: "base-tree" } }, { sha: "new-tree" }, { sha: "new-commit" }, {}];
+    await commitFiles(
+      { owner: "o", repo: "r", branch: "main", token: "t" },
+      {
+        parentSha: "parent",
+        message: "m",
+        files: {
+          "content/products.json": "[]",
+          "public/images/products/new.webp": { base64: "UklGRg==" },
+        },
+      },
+      async (url, init) => {
+        calls.push({ url, method: init?.method, body: init?.body as string });
+        return new Response(JSON.stringify(replies[calls.length - 1]));
+      },
+    );
+    expect(JSON.parse(calls[1].body!).tree).toEqual([
+      { path: "content/products.json", mode: "100644", type: "blob", content: "[]" },
+      {
+        path: "public/images/products/new.webp",
+        mode: "100644",
+        type: "blob",
+        content: "UklGRg==",
+      },
+    ]);
+  });
+});
+
+describe("fileExists", () => {
+  it("reports whether a file is already in the repository at the requested ref", async () => {
+    const found = recordingFetch(jsonResponse({ sha: "exists" }));
+    await expect(
+      fileExists({ ...conn, branch: "abc123" }, "public/images/products/a.webp", found.fetchImpl),
+    ).resolves.toBe(true);
+    expect(found.calls[0].url).toBe(
+      "https://api.github.com/repos/lrk-owner/lrk-website/contents/public/images/products/a.webp?ref=abc123",
+    );
+
+    const missing = recordingFetch(jsonResponse({ message: "Not Found" }, 404));
+    await expect(
+      fileExists(conn, "public/images/products/a.webp", missing.fetchImpl),
+    ).resolves.toBe(false);
+
+    const broken = recordingFetch(jsonResponse({ message: "Server error" }, 500));
+    await expect(
+      fileExists(conn, "public/images/products/a.webp", broken.fetchImpl),
+    ).rejects.toMatchObject({ kind: "unexpected" });
   });
 });

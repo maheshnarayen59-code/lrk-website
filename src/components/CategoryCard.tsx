@@ -35,9 +35,10 @@ export function CategoryCard({ category, index, productCount, className }: Categ
         <Image
           src={category.image}
           alt={
-            category.coverProduct
+            category.imageAlt ??
+            (category.coverProduct
               ? `${category.name} — ${category.summary}`
-              : `${category.name}: product image to be added`
+              : `${category.name}: product image to be added`)
           }
           fill
           unoptimized
